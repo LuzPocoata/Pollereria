@@ -1,0 +1,341 @@
+/* =========================================
+   1. ESTILOS GLOBALES Y RESETEO
+   ========================================= */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f4f9;
+    color: #333;
+    box-sizing: border-box;
+}
+
+#root {
+    height: 100vh;
+    width: 100vw;
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+/* =========================================
+   2. CONTENEDORES GENERALES Y TARJETAS
+   ========================================= */
+.container { 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    min-height: 100vh; 
+    padding: 20px;
+}
+.card { 
+    background: white; 
+    padding: 30px; 
+    border-radius: 8px; 
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+    width: 100%; 
+    max-width: 400px; 
+}
+h2 { 
+    text-align: center; 
+    color: #333; 
+    margin-bottom: 20px;
+}
+
+/* =========================================
+   3. ESTILOS PARA LOGIN Y REGISTRO
+   ========================================= */
+.register-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* Clase extra para invertir el orden (Imagen a la derecha, Formulario a la izquierda) */
+.register-container-reverse {
+    flex-direction: row-reverse;
+}
+
+.register-left {
+    flex: 1;
+    background-size: cover;
+    background-position: center;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 10%;
+}
+
+.register-left h1 {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    line-height: 1.1;
+}
+
+.register-left p {
+    font-size: 1.1rem;
+    max-width: 400px;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.register-right {
+    flex: 1;
+    background-color: #2b2b2b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.register-form-box {
+    background: #1e1e1e;
+    padding: 40px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    color: white;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.register-form-box h2 {
+    color: white;
+    text-align: left;
+    margin-bottom: 25px;
+    font-size: 1.8rem;
+}
+
+.register-input-group {
+    margin-bottom: 15px;
+}
+
+.register-input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: #ccc;
+}
+
+.register-input-group input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #333;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+}
+.register-input-group input:focus {
+    border-color: #ff6b00;
+}
+
+.register-btn {
+    width: 100%;
+    padding: 12px;
+    background: #ff6b00;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.register-btn:hover {
+    background: #e65c00;
+}
+
+/* =========================================
+   4. BARRA DE CONTRASEÑA Y REQUISITOS
+   ========================================= */
+.password-strength {
+    height: 5px;
+    margin-top: 5px;
+    border-radius: 2px;
+    transition: 0.3s;
+    width: 100%;
+    background-color: #444;
+}
+
+.strength-weak { background-color: #dc3545; width: 33%; }
+.strength-medium { background-color: #ffc107; width: 66%; }
+.strength-strong { background-color: #28a745; width: 100%; }
+
+.password-requirements {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 15px 0;
+}
+
+.password-requirements li {
+    display: flex;
+    align-items: center;
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 5px;
+}
+
+.password-requirements li.valid {
+    color: #4ade80;
+}
+
+.password-requirements .icon {
+    margin-right: 8px;
+    font-size: 1rem;
+}
+
+/* =========================================
+   5. ESTILOS ANTIGUOS (INPUTS, BOTONES, ERRORES)
+   ========================================= */
+.input-group { 
+    display: flex; 
+    margin-bottom: 15px; 
+    border: 1px solid #ccc; 
+    border-radius: 4px; 
+    overflow: hidden; 
+    background: white;
+}
+.input-group span { 
+    background: #eee; 
+    padding: 10px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.input-group input, .input-group select { 
+    border: none; 
+    padding: 10px; 
+    flex: 1; 
+    outline: none; 
+    font-size: 14px;
+}
+.btn { 
+    width: 100%; 
+    padding: 10px; 
+    border: none; 
+    border-radius: 4px; 
+    color: white; 
+    cursor: pointer; 
+    font-weight: bold; 
+    margin-bottom: 10px; 
+    font-size: 14px;
+    transition: background 0.3s;
+}
+.btn-blue { background-color: #0056b3; }
+.btn-green { background-color: #28a745; }
+.btn-gray { background-color: #6c757d; }
+.btn-red { background-color: #dc3545; }
+.btn-blue:hover { background-color: #004494; }
+.btn-green:hover { background-color: #218838; }
+.btn-gray:hover { background-color: #5a6268; }
+.btn-red:hover { background-color: #c82333; }
+.btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+.error { 
+    background: #f8d7da; 
+    color: #721c24; 
+    padding: 10px; 
+    border-radius: 4px; 
+    margin-bottom: 15px; 
+    text-align: center; 
+    font-size: 14px;
+}
+.success { 
+    background: #d4edda; 
+    color: #155724; 
+    padding: 10px; 
+    border-radius: 4px; 
+    margin-bottom: 15px; 
+    text-align: center; 
+    font-size: 14px;
+}
+
+/* Fondo para la pantalla de recuperar contraseña */
+.bg-recuperar {
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRVvz--BuBHOZ1YM_mR-_RKGZy6WksEHDETEVWM6PAKhO1jjMFKzkUV1A&s=10') no-repeat center center;
+    background-size: cover;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* =========================================
+   6. CATÁLOGO, NAVBAR Y DASHBOARD
+   ========================================= */
+.captcha-box { 
+    background: #e0f7fa; 
+    text-align: center; 
+    font-size: 24px; 
+    font-weight: bold; 
+    letter-spacing: 5px; 
+    padding: 10px; 
+    border-radius: 4px; 
+    margin-bottom: 15px; 
+    user-select: none;
+}
+.catalogo-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+    gap: 20px; 
+    padding: 20px; 
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.product-card { 
+    background: white; 
+    padding: 15px; 
+    border-radius: 8px; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+    text-align: center; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.product-card img { 
+    max-width: 100%; 
+    height: 200px; 
+    object-fit: cover; 
+    border-radius: 4px; 
+    margin-bottom: 10px;
+}
+.product-card h3 { margin: 10px 0; font-size: 18px; }
+.product-card p { margin: 5px 0; color: #666; font-size: 14px;}
+
+.navbar { 
+    background: #0056b3; 
+    padding: 15px 20px; 
+    color: white; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+}
+.navbar-green { background: #28a745; }
+.navbar h2 { margin: 0; color: white; font-size: 20px; }
+
+.dashboard-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    justify-content: center;
+    align-items: flex-start;
+}
+.list-group { list-style: none; padding: 0; }
+.list-group li { 
+    background: white; 
+    padding: 10px; 
+    margin-bottom: 10px; 
+    border-radius: 4px; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    border: 1px solid #eee;
+}

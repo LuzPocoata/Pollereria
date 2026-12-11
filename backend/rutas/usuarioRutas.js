@@ -1,0 +1,10 @@
+import express from 'express';
+import { login, registrar, solicitarRecuperacion, restablecerPassword, logout } from '../controladores/usuarioControlador.js';
+import { verificarToken } from '../middleware/authMiddleware.js';
+const rutas = express.Router();
+rutas.post('/login', login);
+rutas.post('/registrar', registrar);
+rutas.post('/solicitar-recuperacion', solicitarRecuperacion);
+rutas.post('/restablecer-password', restablecerPassword);
+rutas.post('/logout', verificarToken, logout);
+export default rutas;
