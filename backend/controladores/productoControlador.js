@@ -5,6 +5,8 @@ import PDFDocument from 'pdfkit';
 // ==========================================
 // RUTAS PARA EL CLIENTE (Catálogo público)
 // ==========================================
+const archivoADataUrl = (file) => `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+
 export const obtProductos = async (req, res) => {
     try {
         const productos = await Producto.findAll({ where: { estado: true } });
@@ -151,10 +153,9 @@ export const insertaProducto = async (req, res) => {
     if (!errores.isEmpty()) return res.status(400).json({ mensaje: errores.array() });
     
     try {
-        // Si se subió un archivo, guardamos su ruta en '/uploads/nombre.jpg'
         let imagen_url = req.body.imagen_url; // Por si envían una URL
         if (req.file) {
-            imagen_url = `/uploads/${req.file.filename}`;
+            imagen_url = archivoADataUrl(req.file);
         }
 
         const producto = await Producto.create({ 
@@ -180,7 +181,7 @@ export const actualizaProducto = async (req, res) => {
         
         // Si se subió una imagen nueva con multer, la guardamos
         if (req.file) {
-            datosActualizados.imagen_url = `/uploads/${req.file.filename}`;
+            datosActualizados.imagen_url = archivoADataUrl(req.file);
         }
 
         // Convertimos el precio a número por si las dudas
@@ -189,7 +190,8 @@ export const actualizaProducto = async (req, res) => {
         }
 
         await Producto.update(datosActualizados, { where: { id } });
-        res.json({ mensaje: "Producto actualizado", producto: datosActualizados });
+        const { imagen_url, ...resto } = datosActualizados;
+        res.json({ mensaje: "Producto actualizado", producto: resto });
     } catch (error) {
         console.error("Error al actualizar:", error); // Esto te dirá en la consola qué falla exactamente
         res.status(500).json({ mensaje: 'Error interno al actualizar producto' });

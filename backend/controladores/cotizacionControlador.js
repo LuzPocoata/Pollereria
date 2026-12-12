@@ -138,7 +138,7 @@ export const obtenerGrafico = async (req, res) => {
             attributes: ['metros', [sequelize.fn('COUNT', sequelize.col('id')), 'cantidad']],
             group: ['metros']
         });
-        res.json(data);
+        res.json(data.map(d => ({ ...d.toJSON(), cantidad: Number(d.get('cantidad')) })));
     } catch (error) {
         res.status(500).json({ mensaje: 'Error al obtener datos del gráfico' });
     }
@@ -175,7 +175,7 @@ export const obtenerEstadisticas = async (req, res) => {
         }));
 
         res.json({ 
-            pedidosPorEstado: estadosRaw || [], 
+            pedidosPorEstado: (estadosRaw || []).map(e => ({ ...e, cantidad: Number(e.cantidad) })), 
             telasMasCotizadas: telasRaw || [] 
         });
     } catch (error) {

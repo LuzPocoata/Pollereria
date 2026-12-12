@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../config';
 
 export default function ClienteLayout({ children }) {
     const navigate = useNavigate();
@@ -7,7 +8,7 @@ export default function ClienteLayout({ children }) {
 
     const cerrarSesion = async () => {
         try {
-            await axios.post('http://localhost:3001/usuarios/logout', {}, { headers: { Authorization: `Bearer ${token}` } });
+            await axios.post(`${API_URL}/usuarios/logout`, {}, { headers: { Authorization: `Bearer ${token}` } });
         } catch (err) { console.error(err); }
         finally {
             localStorage.clear();

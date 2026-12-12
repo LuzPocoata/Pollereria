@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import DuenoLayout from './DuenoLayout';
+import { API_URL } from '../config';
 
 export default function DashboardDueno() {
     const [productos, setProductos] = useState([]);
@@ -13,7 +14,7 @@ export default function DashboardDueno() {
     const token = localStorage.getItem('token');
 
     const cargarDatos = () => {
-        axios.get('http://localhost:3001/productos/todos', { headers: { Authorization: `Bearer ${token}` } })
+        axios.get(`${API_URL}/productos/todos`, { headers: { Authorization: `Bearer ${token}` } })
             .then(res => setProductos(res.data))
             .catch(err => console.error(err));
     };
@@ -41,13 +42,13 @@ export default function DashboardDueno() {
         try {
             if (editandoId) {
                 // Si estamos editando, usamos PATCH
-                await axios.patch(`http://localhost:3001/productos/${editandoId}`, formData, { 
+                await axios.patch(`${API_URL}/productos/${editandoId}`, formData, { 
                     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' } 
                 });
                 alert('Producto actualizado exitosamente');
             } else {
                 // Si no, creamos un nuevo producto
-                await axios.post('http://localhost:3001/productos', formData, { 
+                await axios.post(`${API_URL}/productos`, formData, { 
                     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' } 
                 });
                 alert('Producto agregado exitosamente');
@@ -88,7 +89,7 @@ export default function DashboardDueno() {
     const cambiarEstado = async (id) => {
         if (!window.confirm('¿Seguro que deseas cambiar el estado de este producto?')) return;
         try {
-            await axios.delete(`http://localhost:3001/productos/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+            await axios.delete(`${API_URL}/productos/${id}`, { headers: { Authorization: `Bearer ${token}` } });
             cargarDatos();
         } catch (err) {
             alert('Error al cambiar estado');
@@ -96,7 +97,7 @@ export default function DashboardDueno() {
     };
 
     const verPDF = () => {
-        window.open(`http://localhost:3001/productos/pdf?token=${token}`, '_blank');
+        window.open(`${API_URL}/productos/pdf?token=${token}`, '_blank');
     };
 
     return (

@@ -1,20 +1,15 @@
 import { Sequelize } from 'sequelize';
+import pg from 'pg';
 
-export const sequelize = new Sequelize('pollereria', 'root', '', {
-    host: 'localhost',
-    dialect: 'mysql',
+if (!process.env.DATABASE_URL) {
+    console.error('Falta la variable de entorno DATABASE_URL');
+}
+
+export const sequelize = new Sequelize(process.env.DATABASE_URL || 'postgres://invalido', {
+    dialect: 'postgres',
+    dialectModule: pg,
     define: { timestamps: false },
-    logging: false
+    logging: false,
+    pool: { max: 3, min: 0, idle: 10000, acquire: 30000 },
+    dialectOptions: { ssl: { require: true, rejectUnauthorized: false } }
 });
-
-export const conectaDB = async () => {
-    try {
-        await sequelize.authenticate();
-        console.log('Conectando con MySQL - Base de datos pollereria');
-        await sequelize.sync({ force: false });
-        console.log('Modelos sincronizados');
-    } catch (error) {
-        console.log('Error de conexión:', error);
-        process.exit(1);
-    }
-};

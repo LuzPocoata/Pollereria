@@ -1,11 +1,14 @@
 import { Usuario } from '../modelo/usuarioModelo.js';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
+import nodemailer from 'nodemailer';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { Op } from 'sequelize';
 import { LogAcceso } from '../modelo/logAccesoModelo.js';
 
-const SECRET_KEY = 'secret_key_pollereria';
+import { SECRET_KEY } from '../middleware/authMiddleware.js';
+
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim();
 
 export const login = async (req, res) => {
     const { email, password, captchaEscrito, captchaGenerado } = req.body;
@@ -23,8 +26,8 @@ export const login = async (req, res) => {
             return res.status(403).json({ mensaje: `Cuenta bloqueada. Intente en ${tiempoRestante} segundos.`, tiempoRestante });
         }
 
-        // COMPARACIÓN EN TEXTO PLANO (Sin bcrypt)
-        if (password !== usuario.password) {
+        const passwordValida = await bcrypt.compare(password || '', usuario.password);
+        if (!passwordValida) {
             usuario.intentos_fallidos += 1;
             if (usuario.intentos_fallidos >= 3) {
                 usuario.bloqueado_hasta = new Date(Date.now() + 20 * 1000);
@@ -40,6 +43,15 @@ export const login = async (req, res) => {
         usuario.bloqueado_hasta = null;
         await usuario.save();
 
+        try {
+            await LogAcceso.create({
+                usuario_id: usuario.id,
+                ip: req.headers['x-forwarded-for']?.split(',')[0] || req.ip || '0.0.0.0',
+                evento: 'ingreso',
+                browser: (req.headers['user-agent'] || 'desconocido').slice(0, 255)
+            });
+        } catch (e) { console.error('No se pudo registrar el ingreso', e.message); }
+
         const token = jwt.sign({ id: usuario.id, rol: usuario.rol, nombre: usuario.nombre }, SECRET_KEY, { expiresIn: '2h' });
         res.json({ mensaje: 'Ingreso exitoso', token, rol: usuario.rol, nombre: usuario.nombre });
     } catch (error) {
@@ -53,8 +65,8 @@ export const registrar = async (req, res) => {
         const existe = await Usuario.findOne({ where: { email } });
         if (existe) return res.status(400).json({ mensaje: 'El correo ya está registrado' });
         
-        // GUARDAR CONTRASEÑA EN TEXTO PLANO (Sin bcrypt)
-        await Usuario.create({ nombre, email, password: password, rol: 'cliente' });
+        const hash = await bcrypt.hash(password, 10);
+        await Usuario.create({ nombre, email, password: hash, rol: 'cliente' });
         
         res.status(201).json({ mensaje: 'Usuario registrado exitosamente' });
     } catch (error) {
@@ -72,7 +84,24 @@ export const solicitarRecuperacion = async (req, res) => {
         const expiracion = new Date(Date.now() + 3600000);
 
         await usuario.update({ reset_token: tokenRecuperacion, reset_token_expira: expiracion });
-        console.log(`Enlace: http://localhost:5173/restablecer/${tokenRecuperacion}`);
+        const enlace = `${FRONTEND_URL}/restablecer/${tokenRecuperacion}`;
+
+        if (process.env.SMTP_HOST) {
+            const transporte = nodemailer.createTransport({
+                host: process.env.SMTP_HOST,
+                port: Number(process.env.SMTP_PORT || 587),
+                secure: Number(process.env.SMTP_PORT) === 465,
+                auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+            });
+            await transporte.sendMail({
+                from: process.env.SMTP_FROM || process.env.SMTP_USER,
+                to: usuario.email,
+                subject: 'Restablecer contraseña - Pollería La Paz',
+                html: `<p>Hola ${usuario.nombre},</p><p>Para restablecer tu contraseña haz clic aquí (válido 1 hora):</p><p><a href="${enlace}">${enlace}</a></p>`
+            });
+        } else {
+            console.log(`SMTP no configurado. Enlace de recuperación: ${enlace}`);
+        }
 
         res.status(200).json({ mensaje: 'Si el correo existe, recibirás un enlace' });
     } catch (error) {
@@ -102,9 +131,9 @@ export const logout = async (req, res) => {
     try {
         await LogAcceso.create({
             usuario_id: req.usuario.id,
-            ip: req.ip,
+            ip: req.headers['x-forwarded-for']?.split(',')[0] || req.ip || '0.0.0.0',
             evento: 'salida',
-            browser: req.headers['user-agent']
+            browser: (req.headers['user-agent'] || 'desconocido').slice(0, 255)
         });
         res.json({ mensaje: 'Sesión cerrada' });
     } catch (error) {

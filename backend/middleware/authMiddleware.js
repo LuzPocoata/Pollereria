@@ -1,11 +1,11 @@
 import jwt from 'jsonwebtoken';
 
-const SECRET_KEY = 'secret_key_pollereria';
+export const SECRET_KEY = process.env.JWT_SECRET;
 
 export const verificarToken = (req, res, next) => {
     let token = req.headers['authorization'];
 
-    // Si no viene en el header, buscar en la URL (para el PDF)
+    // Si no viene en el header, buscar en la URL (para abrir PDFs en otra pestaña)
     if (!token && req.query.token) {
         token = `Bearer ${req.query.token}`;
     }
@@ -15,10 +15,8 @@ export const verificarToken = (req, res, next) => {
     }
 
     try {
-        // Extraemos el token quitando la palabra "Bearer "
         const tokenLimpio = token.split(' ')[1];
-        const decoded = jwt.verify(tokenLimpio, SECRET_KEY);
-        req.usuario = decoded; // Guardamos los datos (id, rol, nombre)
+        req.usuario = jwt.verify(tokenLimpio, SECRET_KEY);
         next();
     } catch (error) {
         return res.status(401).json({ mensaje: 'Token inválido o expirado' });

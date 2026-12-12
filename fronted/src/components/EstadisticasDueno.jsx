@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import DuenoLayout from './DuenoLayout';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { API_URL } from '../config';
 
 export default function EstadisticasDueno() {
     const [data, setData] = useState({ pedidosPorEstado: [], telasMasCotizadas: [] });
@@ -10,7 +11,7 @@ export default function EstadisticasDueno() {
     const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#dc3545'];
 
     useEffect(() => {
-        axios.get('http://localhost:3001/cotizaciones/estadisticas', { headers: { Authorization: `Bearer ${token}` } })
+        axios.get(`${API_URL}/cotizaciones/estadisticas`, { headers: { Authorization: `Bearer ${token}` } })
             .then(res => {
                 console.log("Datos del backend:", res.data);
                 setData(res.data);

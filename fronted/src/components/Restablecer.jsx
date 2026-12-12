@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
+import { API_URL } from '../config';
 
 export default function Restablecer() {
     const { token } = useParams();
@@ -35,7 +36,7 @@ export default function Restablecer() {
             return;
         }
         try {
-            await axios.post('http://localhost:3001/usuarios/restablecer-password', { token, nuevaPassword });
+            await axios.post(`${API_URL}/usuarios/restablecer-password`, { token, nuevaPassword });
             alert('Contraseña actualizada exitosamente. Ya puedes iniciar sesión.');
             navigate('/');
         } catch (err) {

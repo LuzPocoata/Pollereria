@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import DuenoLayout from './DuenoLayout';
+import { API_URL } from '../config';
 
 export default function PedidosDueno() {
     const [pedidos, setPedidos] = useState([]);
     const token = localStorage.getItem('token');
 
     const cargarPedidos = () => {
-        axios.get('http://localhost:3001/cotizaciones/todos-pedidos', { 
+        axios.get(`${API_URL}/cotizaciones/todos-pedidos`, { 
             headers: { Authorization: `Bearer ${token}` } 
         })
         .then(res => setPedidos(res.data))
@@ -18,7 +19,7 @@ export default function PedidosDueno() {
 
     const cambiarEstado = async (id, nuevoEstado) => {
         try {
-            await axios.patch(`http://localhost:3001/cotizaciones/${id}/estado`, 
+            await axios.patch(`${API_URL}/cotizaciones/${id}/estado`, 
                 { estado: nuevoEstado }, 
                 { headers: { Authorization: `Bearer ${token}` } }
             );

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import ClienteLayout from './ClienteLayout';
+import { API_URL } from '../config';
 
 export default function Cotizador() {
     const { id } = useParams();
@@ -12,7 +13,7 @@ export default function Cotizador() {
     const token = localStorage.getItem('token');
 
     useEffect(() => {
-        axios.get('http://localhost:3001/productos').then(res => {
+        axios.get(`${API_URL}/productos`).then(res => {
             const prod = res.data.find(p => p.id === parseInt(id));
             setProducto(prod);
         });
@@ -47,7 +48,7 @@ export default function Cotizador() {
         e.preventDefault();
         try {
             // Enviamos todo con formato correcto (números)
-            await axios.post('http://localhost:3001/cotizaciones', 
+            await axios.post(`${API_URL}/cotizaciones`, 
                 { 
                     producto_id: producto.id, 
                     metros: parseInt(form.metros),
@@ -74,7 +75,7 @@ export default function Cotizador() {
             <div className="container" style={{minHeight: 'auto', marginTop: '40px'}}>
                 <div className="card" style={{maxWidth:'500px'}}>
                     <h2>Cotizar: {producto.nombre}</h2>
-                    <img src={producto.imagen_url.startsWith('/uploads') ? `http://localhost:3001${producto.imagen_url}` : producto.imagen_url} alt={producto.nombre} style={{width:'100%', height:'200px', objectFit:'cover', borderRadius:'8px', marginBottom:'15px'}} />
+                    <img src={producto.imagen_url} alt={producto.nombre} style={{width:'100%', height:'200px', objectFit:'cover', borderRadius:'8px', marginBottom:'15px'}} />
                     
                     <form onSubmit={handleSubmit}>
                         <div className="input-group">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
+import { API_URL } from '../config';
 
 export default function Registro() {
     const [form, setForm] = useState({ nombre: '', email: '', password: '' });
@@ -36,7 +37,7 @@ export default function Registro() {
             return;
         }
         try {
-            await axios.post('http://localhost:3001/usuarios/registrar', form);
+            await axios.post(`${API_URL}/usuarios/registrar`, form);
             alert('Usuario registrado con éxito. Ahora puedes iniciar sesión.');
             navigate('/login');
         } catch (err) {

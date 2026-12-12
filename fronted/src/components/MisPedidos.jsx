@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import ClienteLayout from './ClienteLayout';
+import { API_URL } from '../config';
 
 export default function MisPedidos() {
     const [pedidos, setPedidos] = useState([]);
     const token = localStorage.getItem('token');
 
     const cargarPedidos = () => {
-        axios.get('http://localhost:3001/cotizaciones/mis-pedidos', { 
+        axios.get(`${API_URL}/cotizaciones/mis-pedidos`, { 
             headers: { Authorization: `Bearer ${token}` } 
         })
         .then(res => setPedidos(res.data))
@@ -21,7 +22,7 @@ export default function MisPedidos() {
         if (!window.confirm('¿Deseas confirmar este pedido? La dueña se contactará contigo para concretar la venta.')) return;
         
         try {
-            await axios.patch(`http://localhost:3001/cotizaciones/${id}/confirmar`, {}, { 
+            await axios.patch(`${API_URL}/cotizaciones/${id}/confirmar`, {}, { 
                 headers: { Authorization: `Bearer ${token}` } 
             });
             

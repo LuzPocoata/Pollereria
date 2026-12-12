@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { API_URL } from '../config';
 
 export default function Recuperar() {
     const [email, setEmail] = useState('');
@@ -12,7 +13,7 @@ export default function Recuperar() {
         setMensaje('');
         setError('');
         try {
-            const res = await axios.post('http://localhost:3001/usuarios/solicitar-recuperacion', { email });
+            const res = await axios.post(`${API_URL}/usuarios/solicitar-recuperacion`, { email });
             setMensaje(res.data.mensaje);
         } catch (err) {
             setError(err.response?.data?.mensaje || 'Error de conexión');
