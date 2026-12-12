@@ -1,51 +1,100 @@
-/* Hoja A4 solo para el reporte (nombre de página "reporte") */
-@page reporte { size: A4; margin: 2.5cm 2.5cm 2.5cm 4cm; }
+/* ===== Reporte imprimible - Pollería La Paz ===== */
+/* Los márgenes reales los da .print-page (ver @media print), por eso la hoja va sin margen propio */
+@page { size: A4; margin: 0; }
 
-.reporte {
-    page: reporte;
+/* ---------- Pantalla ---------- */
+.reporte-fondo { background: #f4f4f9; min-height: 100vh; padding: 24px 12px 40px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+.reporte-barra { max-width: 21cm; margin: 0 auto 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.reporte-barra .btn { width: auto; margin: 0; padding: 11px 22px; }
+
+.print-page {
     max-width: 21cm;
-    margin: 0 auto;
-    padding: 2.5cm 2.5cm 2.5cm 4cm;
+    margin: 0 auto 22px;
+    padding: 2cm 2.2cm;
     background: #fff;
-    color: #000;
-    font: 12pt/1.5 'Times New Roman', Times, serif;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    color: #222;
     box-sizing: border-box;
 }
 
-.reporte-fondo { background: #e9ecef; min-height: 100vh; padding: 24px 12px; }
+.card-box { border: 1px solid #ddd; border-radius: 8px; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08); }
 
-.reporte-barra { max-width: 21cm; margin: 0 auto 16px; display: flex; gap: 10px; flex-wrap: wrap; }
-.reporte-barra button {
-    font: 600 14px system-ui, sans-serif; padding: 10px 20px; border: 0; border-radius: 6px; cursor: pointer;
-    background: #28a745; color: #fff;
-}
-.reporte-barra button.sec { background: #0056b3; }
+/* Portada */
+.portada { min-height: 20cm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.portada .franja { width: 100%; height: 10px; background: #0056b3; margin-bottom: 8px; }
+.portada .franja-verde { height: 4px; background: #28a745; margin-bottom: 70px; }
+.portada .marca { font-size: 15pt; letter-spacing: 2px; color: #0056b3; margin: 0 0 14px; }
+.portada h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 14px; color: #111; }
+.portada .lema { font-size: 14pt; font-style: italic; margin: 0 0 60px; }
+.portada .datos { font-size: 12pt; line-height: 1.9; padding: 14px 34px; }
 
-.reporte h1 { font-size: 26pt; margin: 0 0 6pt; color: #0056b3; }
-.reporte h2 { font-size: 16pt; margin: 0 0 10pt; color: #0056b3; border-bottom: 1.5px solid #0056b3; padding-bottom: 4pt; }
-.reporte h3 { font-size: 13pt; margin: 14pt 0 6pt; }
-.reporte p { margin: 0 0 10pt; text-align: justify; }
+/* Contenido */
+.print-page h2 { font-size: 17pt; margin: 0 0 6px; color: #0056b3; border-bottom: 2px solid #28a745; padding-bottom: 5px; }
+.print-page p { margin: 0 0 12px; text-align: justify; }
 
-.reporte-portada { min-height: 22cm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
-.reporte-portada .marca { font-size: 14pt; letter-spacing: 1px; margin-bottom: 40pt; }
-.reporte-portada .tipo { font-size: 18pt; margin-bottom: 60pt; }
-.reporte-portada .datos { font-size: 12pt; line-height: 1.8; }
+.tb { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 10px 0 16px; font-family: 'Segoe UI', sans-serif; font-size: 14px; }
+.tb input { padding: 9px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; min-width: 220px; }
 
-.reporte table { width: 100%; border-collapse: collapse; margin: 8pt 0 14pt; }
-.reporte th, .reporte td { border: 1px solid #000; padding: 5pt 7pt; text-align: left; }
-.reporte th { background: #0056b3; color: #fff; }
-.reporte td.num, .reporte th.num { text-align: right; white-space: nowrap; }
-.reporte tr { page-break-inside: avoid; }
+/* Catálogo del cliente: tarjetas */
+.rejilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.ficha { display: flex; gap: 12px; padding: 10px; break-inside: avoid; page-break-inside: avoid; }
+.ficha img { width: 96px; height: 120px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: #eee; }
+.ficha h3 { margin: 0 0 4px; font-size: 13pt; color: #0056b3; }
+.ficha p { margin: 0; text-align: left; font-size: 11pt; line-height: 1.35; }
+.ficha .precio { margin-top: 6px; font-weight: bold; color: #1e7e34; }
 
-.reporte .cierre { margin-top: 20pt; font-size: 11pt; text-align: center; }
+/* Reporte del dueño: tabla */
+.tabla-wrap { padding: 4px; }
+.reporte-tabla { width: 100%; border-collapse: collapse; font-size: 11pt; }
+.reporte-tabla th, .reporte-tabla td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; }
+.reporte-tabla th { background: #e8f0fa; }
+.reporte-tabla td.num, .reporte-tabla th.num { text-align: right; white-space: nowrap; }
+.reporte-tabla tr { break-inside: avoid; page-break-inside: avoid; }
 
+.vacio { text-align: center; color: #666; padding: 24px; }
+
+.pie-impresion { margin-top: 22px; padding-top: 10px; border-top: 1px solid #ccc; font-size: 10.5pt; text-align: center; }
+
+/* Solo visible al imprimir */
+[data-p] { display: none; }
+
+/* ---------- Impresión ---------- */
 @media print {
-    body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .reporte-fondo { background: #fff !important; padding: 0 !important; }
-    .reporte { max-width: none; margin: 0; padding: 0; font: 12pt/1.5 'Times New Roman', serif !important; color: #000 !important; }
-    .no-print { display: none !important; }
-    .salto    { page-break-after: always; }
-    .no-corte { page-break-inside: avoid; }
-    .reporte h2, .reporte h3 { page-break-after: avoid; }
-    .reporte a { color: #000; text-decoration: none; }
+  body {
+    background: white !important;
+    color: black !important;
+    font-family: 'Times New Roman', serif !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print { display: none !important; }
+  .print-page {
+    margin: 4cm 2.5cm 2.5cm 4cm !important;
+    page-break-after: always;
+  }
+  .card-box {
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+  }
+
+  /* Ocultar elementos */
+  [data-p] { display: block !important; }
+  .tb { display: none; }
+
+  /* Ajustes para que la hoja ocupe el papel y no la pantalla */
+  .reporte-fondo { background: white !important; padding: 0 !important; min-height: 0; }
+  #root { width: auto !important; height: auto !important; }
+  .print-page { max-width: none; padding: 0; border-radius: 0; box-shadow: none; background: white; color: black; }
+  .print-page:last-child { page-break-after: auto; }
+  .portada { min-height: 17cm; }
+  .print-page h2 { page-break-after: avoid; }
+  .ficha, .reporte-tabla tr { page-break-inside: avoid; }
+  a { color: #000; text-decoration: none; }
 }
