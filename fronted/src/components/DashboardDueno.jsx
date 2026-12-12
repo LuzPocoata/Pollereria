@@ -97,7 +97,7 @@ export default function DashboardDueno() {
     };
 
     const verPDF = () => {
-        window.open(`${API_URL}/productos/pdf?token=${token}`, '_blank');
+        window.open('/reporte/productos', '_blank');
     };
 
     return (

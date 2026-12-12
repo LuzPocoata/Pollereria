@@ -1,0 +1,168 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+/* Diseño editorial del Inicio: crema + verde oliva (solo aplica dentro de .ie-*) */
+.ie-seccion {
+    --crema: #F5F1EB;
+    --arena: #EAE4D8;
+    --tarjeta: #F7F3EC;
+    --oliva-hondo: #3A4631;
+    --oliva: #556349;
+    --salvia: #626B58;
+    --oliva-claro: #7A8B69;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: var(--oliva-hondo);
+}
+
+.ie-modelos {
+    background:
+        radial-gradient(circle at 80% 0%, rgba(255, 252, 245, 0.85) 0%, rgba(245, 241, 235, 0) 55%),
+        var(--crema);
+    padding: 90px 24px 100px;
+}
+
+.ie-contenedor { max-width: 1080px; margin: 0 auto; }
+
+.ie-titulo {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--oliva);
+    margin: 0 0 16px;
+}
+
+.ie-subtitulo {
+    max-width: 520px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--salvia);
+    margin: 0 0 52px;
+}
+
+.ie-grilla {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+    perspective: 1200px;
+}
+
+.ie-tarjeta {
+    background-color: rgba(247, 243, 236, 0.94);
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    padding: 12px 12px 18px;
+    box-shadow: 0 18px 40px -15px rgba(58, 70, 49, 0.12), 0 4px 14px -4px rgba(58, 70, 49, 0.06);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.ie-tarjeta:hover {
+    background-color: #FAF7F2;
+    box-shadow: 0 28px 55px -12px rgba(58, 70, 49, 0.22), 0 10px 25px -6px rgba(58, 70, 49, 0.12);
+}
+
+.ie-tarjeta-foto {
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #E6DFD2;
+    aspect-ratio: 4 / 5;
+}
+
+.ie-tarjeta-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ie-tarjeta:hover .ie-tarjeta-foto img { transform: scale(1.07); }
+
+.ie-tarjeta-nombre {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 1.15;
+    color: var(--oliva-hondo);
+    margin: 16px 6px 0;
+}
+
+.ie-nota {
+    margin: 48px 0 0;
+    font-size: 14px;
+    color: var(--salvia);
+}
+
+.ie-nota a {
+    color: var(--oliva-hondo);
+    font-weight: 600;
+    text-underline-offset: 4px;
+}
+
+/* Historia */
+.ie-historia {
+    background: var(--arena);
+    padding: 100px 24px;
+}
+
+.ie-historia-fila {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 64px;
+    align-items: center;
+}
+
+.ie-retrato {
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #EFECE6 0%, #E4DDD0 100%);
+    box-shadow: 0 28px 55px -12px rgba(58, 70, 49, 0.22);
+}
+
+.ie-retrato img { width: 100%; display: block; aspect-ratio: 4 / 5; object-fit: cover; }
+
+.ie-historia p {
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--salvia);
+    margin: 0 0 18px;
+    max-width: 560px;
+}
+
+.ie-historia strong { color: var(--oliva-hondo); font-weight: 600; }
+
+.ie-pie {
+    background: var(--oliva-hondo);
+    color: #F7F3EC;
+    text-align: center;
+    padding: 28px 20px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 14px;
+}
+
+.ie-pie p { margin: 0; }
+
+/* Aparición suave al hacer scroll */
+.ie-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ie-reveal.ie-visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+    .ie-grilla { grid-template-columns: repeat(2, 1fr); }
+    .ie-historia-fila { grid-template-columns: 1fr; gap: 40px; }
+}
+
+@media (max-width: 560px) {
+    .ie-grilla { grid-template-columns: 1fr; }
+    .ie-modelos, .ie-historia { padding: 64px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ie-reveal { opacity: 1; transform: none; transition: none; }
+    .ie-tarjeta, .ie-tarjeta-foto img { transition: none; }
+}

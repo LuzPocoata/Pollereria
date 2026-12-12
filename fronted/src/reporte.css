@@ -1,0 +1,51 @@
+/* Hoja A4 solo para el reporte (nombre de página "reporte") */
+@page reporte { size: A4; margin: 2.5cm 2.5cm 2.5cm 4cm; }
+
+.reporte {
+    page: reporte;
+    max-width: 21cm;
+    margin: 0 auto;
+    padding: 2.5cm 2.5cm 2.5cm 4cm;
+    background: #fff;
+    color: #000;
+    font: 12pt/1.5 'Times New Roman', Times, serif;
+    box-sizing: border-box;
+}
+
+.reporte-fondo { background: #e9ecef; min-height: 100vh; padding: 24px 12px; }
+
+.reporte-barra { max-width: 21cm; margin: 0 auto 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+.reporte-barra button {
+    font: 600 14px system-ui, sans-serif; padding: 10px 20px; border: 0; border-radius: 6px; cursor: pointer;
+    background: #28a745; color: #fff;
+}
+.reporte-barra button.sec { background: #0056b3; }
+
+.reporte h1 { font-size: 26pt; margin: 0 0 6pt; color: #0056b3; }
+.reporte h2 { font-size: 16pt; margin: 0 0 10pt; color: #0056b3; border-bottom: 1.5px solid #0056b3; padding-bottom: 4pt; }
+.reporte h3 { font-size: 13pt; margin: 14pt 0 6pt; }
+.reporte p { margin: 0 0 10pt; text-align: justify; }
+
+.reporte-portada { min-height: 22cm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.reporte-portada .marca { font-size: 14pt; letter-spacing: 1px; margin-bottom: 40pt; }
+.reporte-portada .tipo { font-size: 18pt; margin-bottom: 60pt; }
+.reporte-portada .datos { font-size: 12pt; line-height: 1.8; }
+
+.reporte table { width: 100%; border-collapse: collapse; margin: 8pt 0 14pt; }
+.reporte th, .reporte td { border: 1px solid #000; padding: 5pt 7pt; text-align: left; }
+.reporte th { background: #0056b3; color: #fff; }
+.reporte td.num, .reporte th.num { text-align: right; white-space: nowrap; }
+.reporte tr { page-break-inside: avoid; }
+
+.reporte .cierre { margin-top: 20pt; font-size: 11pt; text-align: center; }
+
+@media print {
+    body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .reporte-fondo { background: #fff !important; padding: 0 !important; }
+    .reporte { max-width: none; margin: 0; padding: 0; font: 12pt/1.5 'Times New Roman', serif !important; color: #000 !important; }
+    .no-print { display: none !important; }
+    .salto    { page-break-after: always; }
+    .no-corte { page-break-inside: avoid; }
+    .reporte h2, .reporte h3 { page-break-after: avoid; }
+    .reporte a { color: #000; text-decoration: none; }
+}

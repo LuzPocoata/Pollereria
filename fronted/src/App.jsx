@@ -11,6 +11,7 @@ import Recuperar from './components/Recuperar';
 import Restablecer from './components/Restablecer';
 import MisPedidos from './components/MisPedidos';
 import ContactoDueno from './components/ContactoDueno';
+import Reporte from './components/Reporte';
 
 // Componente para proteger rutas
 const RutaProtegida = ({ children, rolRequerido }) => {
@@ -42,10 +43,12 @@ function App() {
         <Route path="/cotizador/:id" element={<RutaProtegida><Cotizador /></RutaProtegida>} />
         <Route path="/mis-pedidos" element={<RutaProtegida><MisPedidos /></RutaProtegida>} />
         <Route path="/contacto-dueno" element={<RutaProtegida><ContactoDueno /></RutaProtegida>} />
+        <Route path="/reporte/catalogo" element={<RutaProtegida><Reporte modo="catalogo" /></RutaProtegida>} />
 
         {/* Rutas Protegidas para el Dueño */}
         <Route path="/dashboard-dueno" element={<RutaProtegida rolRequerido="dueno"><DashboardDueno /></RutaProtegida>} />
         <Route path="/dashboard-dueno/pedidos" element={<RutaProtegida rolRequerido="dueno"><PedidosDueno /></RutaProtegida>} />
+        <Route path="/reporte/productos" element={<RutaProtegida rolRequerido="dueno"><Reporte modo="productos" /></RutaProtegida>} />
         <Route path="/dashboard-dueno/estadisticas" element={<RutaProtegida rolRequerido="dueno"><EstadisticasDueno /></RutaProtegida>} />
         
         {/* Ruta de error / Redirección por defecto */}

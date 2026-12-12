@@ -6,7 +6,6 @@ import { API_URL } from '../config';
 
 export default function Catalogo() {
     const [productos, setProductos] = useState([]);
-    const token = localStorage.getItem('token');
 
     useEffect(() => {
         // Trae los productos habilitados
@@ -16,8 +15,8 @@ export default function Catalogo() {
     }, []);
 
     const verCatalogoPDF = () => {
-        // Abre el PDF en una nueva pestaña
-        window.open(`${API_URL}/productos/catalogo/pdf?token=${token}`, '_blank');
+        // Abre el reporte imprimible en una nueva pestaña
+        window.open('/reporte/catalogo', '_blank');
     };
 
     return (

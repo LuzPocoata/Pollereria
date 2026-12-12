@@ -1,7 +1,43 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import '../index.css';
+import '../inicio.css';
+
+// Tarjeta con ligera inclinación 3D al pasar el mouse
+function TarjetaModelo({ img, nombre }) {
+    const ref = useRef(null);
+
+    const mover = (e) => {
+        const el = ref.current;
+        if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-6px)`;
+    };
+    const salir = () => { if (ref.current) ref.current.style.transform = ''; };
+
+    return (
+        <div ref={ref} className="ie-tarjeta" onMouseMove={mover} onMouseLeave={salir}>
+            <div className="ie-tarjeta-foto">
+                <img src={img} alt={nombre} loading="lazy" />
+            </div>
+            <h3 className="ie-tarjeta-nombre">{nombre}</h3>
+        </div>
+    );
+}
 
 export default function Inicio() {
+    // Aparición suave de las secciones al hacer scroll
+    useEffect(() => {
+        const els = document.querySelectorAll('.ie-reveal');
+        if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('ie-visible')); return; }
+        const obs = new IntersectionObserver((entradas) => {
+            entradas.forEach(en => { if (en.isIntersecting) { en.target.classList.add('ie-visible'); obs.unobserve(en.target); } });
+        }, { threshold: 0.12 });
+        els.forEach(e => obs.observe(e));
+        return () => obs.disconnect();
+    }, []);
     // Galería con tus imágenes locales
     const modelos = [
         { id: 1, img: '/imagenes/pollera1.jpg', nombre: 'Pollera Clásica' },
@@ -42,42 +78,43 @@ export default function Inicio() {
                 <a href="#modelos" className="btn btn-green" style={{width:'auto', padding:'15px 40px', fontSize:'18px', textDecoration:'none'}}>Ver Modelos</a>
             </div>
 
-            {/* Galería de Modelos (3x3) */}
-            <div id="modelos" style={{padding: '60px 20px', backgroundColor: '#f4f4f9'}}>
-                <h2 style={{textAlign: 'center', fontSize: '36px', marginBottom: '40px', color: '#0056b3'}}>Nuestros Modelos</h2>
-                <div style={{display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', maxWidth: '1000px', margin: '0 auto'}}>
-                    {modelos.map(m => (
-                        <div key={m.id} style={{background: 'white', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 4px 8px rgba(0,0,0,0.1)', transition: 'transform 0.3s'}}>
-                            <img src={m.img} alt={m.nombre} style={{width: '100%', height: '250px', objectFit: 'cover'}} />
-                            <p style={{textAlign: 'center', padding: '15px', fontWeight: 'bold', color: '#333', margin: 0}}>{m.nombre}</p>
-                        </div>
-                    ))}
+            {/* Galería de Modelos */}
+            <section id="modelos" className="ie-seccion ie-modelos">
+                <div className="ie-contenedor">
+                    <h2 className="ie-titulo ie-reveal">Nuestros Modelos</h2>
+                    <p className="ie-subtitulo ie-reveal">
+                        Cada pollera se confecciona a mano. Elige tu modelo favorito y cotízalo a tu medida.
+                    </p>
+                    <div className="ie-grilla ie-reveal">
+                        {modelos.map(m => <TarjetaModelo key={m.id} img={m.img} nombre={m.nombre} />)}
+                    </div>
+                    <p className="ie-nota ie-reveal">
+                        Para cotizar y personalizar tu pollera, <Link to="/login">inicia sesión</Link>.
+                    </p>
                 </div>
-                <p style={{textAlign: 'center', marginTop: '30px', color: '#666'}}>* Inicia sesión para poder cotizar y personalizar tu pollera.</p>
-            </div>
+            </section>
 
             {/* Historia de la Dueña */}
-            <div id="historia" style={{padding: '60px 20px', backgroundColor: 'white'}}>
-                <div style={{maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'row', gap: '40px', alignItems: 'center', flexWrap: 'wrap'}}>
-                    <div style={{flex: '1', minWidth: '300px'}}>
-                        {/* Puedes poner una foto real de la dueña aquí, por ahora usa una de tus polleras */}
-                        <img src="/imagenes/ocasional.jpg" alt="Dueña de la Pollería" style={{width: '100%', borderRadius: '8px', boxShadow: '0 4px 10px rgba(0,0,0,0.2)'}} />
+            <section id="historia" className="ie-seccion ie-historia">
+                <div className="ie-contenedor ie-historia-fila">
+                    <div className="ie-retrato ie-reveal">
+                        <img src="/imagenes/ocasional.jpg" alt="Dueña de la Pollería" />
                     </div>
-                    <div style={{flex: '2', minWidth: '300px'}}>
-                        <h2 style={{fontSize: '36px', color: '#28a745', marginBottom: '20px'}}>La Historia de Nuestra Fundadora</h2>
-                        <p style={{fontSize: '16px', lineHeight: '1.8', color: '#555', marginBottom: '15px'}}>
+                    <div className="ie-reveal">
+                        <h2 className="ie-titulo">La Historia de Nuestra Fundadora</h2>
+                        <p>
                             Hace más de 25 años, Doña María, una talentosa artesana paceña, comenzó a tejer sueños en cada vuelta de tela. Inspirada por las tradiciones de su abuela y el vibrante colorido de las fiestas de La Paz, decidió fundar <strong>Pollería La Paz</strong>.
                         </p>
-                        <p style={{fontSize: '16px', lineHeight: '1.8', color: '#555', marginBottom: '15px'}}>
+                        <p>
                             Lo que empezó como un pequeño taller familiar se ha convertido en un referente de la elegancia y la calidad. Doña María supervisa personalmente cada diseño, asegurándose de que cada encaje, cada vasta y cada centímetro de tela cuente una historia de dedicación y amor por nuestras raíces.
                         </p>
                     </div>
                 </div>
-            </div>
+            </section>
 
             {/* Footer */}
-            <footer style={{background: '#333', color: 'white', textAlign: 'center', padding: '20px'}}>
-                <p style={{margin: 0}}>© 2026 Pollería La Paz - Todos los derechos reservados.</p>
+            <footer className="ie-pie">
+                <p>© 2026 Pollería La Paz - Todos los derechos reservados.</p>
             </footer>
         </div>
     );
