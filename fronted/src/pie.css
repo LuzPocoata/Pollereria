@@ -1,0 +1,108 @@
+/* ===== Pie de página - Pollería La Paz (diseño: tarjeta oscura, onda, enlaces dorados) ===== */
+.pf, .pf-modal, .pf-aviso {
+    --oscuro: #232a2a;
+    --mas-oscuro: #1b2121;
+    --menta: #48cf98;
+    --oro: #d8b768;
+    --lavanda: #a29bfe;
+    --texto: #c7d0d0;
+    --apagado: #869191;
+}
+.pf {
+    --onda: #EAE4D8; /* color de la sección que está justo arriba */
+    position: relative;
+    width: 100%;
+    background: var(--oscuro);
+    color: var(--texto);
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow: hidden;
+}
+.pf *, .pf *::before, .pf *::after { box-sizing: border-box; }
+.pf h2, .pf h3, .pf ul, .pf p { margin: 0; padding: 0; }
+.pf ul { list-style: none; }
+
+/* Resplandor que sigue al cursor */
+.pf-brillo {
+    position: absolute; left: 0; top: 0; width: 480px; height: 480px; border-radius: 50%; pointer-events: none; z-index: 1;
+    background: radial-gradient(circle, rgba(72, 207, 152, 0.1) 0%, rgba(162, 155, 254, 0.05) 40%, transparent 70%);
+    transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.4s ease;
+}
+
+/* Onda orgánica superior animada */
+.pf-onda-caja { position: relative; z-index: 10; width: 100%; overflow: hidden; line-height: 0; pointer-events: none; user-select: none; }
+.pf-onda { display: block; width: 104%; margin-left: -2%; height: clamp(54px, 7vw, 94px); color: var(--onda); animation: pfOnda 14s ease-in-out infinite alternate; }
+@keyframes pfOnda {
+    0% { transform: translateX(0%) scaleY(1); }
+    50% { transform: translateX(-2%) scaleY(1.06); }
+    100% { transform: translateX(1.5%) scaleY(0.96); }
+}
+
+.pf-contenido { position: relative; z-index: 20; max-width: 1600px; margin: 0 auto; padding: 24px clamp(24px, 5vw, 80px) clamp(48px, 6vw, 64px); }
+
+/* Aparición escalonada */
+.pf-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--d, 0ms); }
+.pf-reveal.pf-visible { opacity: 1; transform: translateY(0); }
+
+/* Marca + redes */
+.pf-fila { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: clamp(32px, 4vw, 48px); }
+.pf-marca { display: flex; align-items: center; gap: 16px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+.pf-logo {
+    width: 52px; height: 52px; border-radius: 50%; background: var(--lavanda); color: var(--oscuro);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 10px 24px -6px rgba(30, 20, 80, 0.5);
+    transition: transform 0.3s ease;
+}
+.pf-logo svg { width: 28px; height: 28px; }
+.pf-marca:hover .pf-logo { transform: scale(1.05) rotate(6deg); }
+.pf-textos { display: block; }
+.pf-nombre { display: block; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight: 700; font-size: clamp(18px, 2vw, 21px); color: #fff; letter-spacing: -0.01em; line-height: 1.25; transition: color 0.3s; }
+.pf-marca:hover .pf-nombre { color: var(--menta); }
+.pf-copy { display: block; color: var(--apagado); font-size: 13px; margin-top: 2px; }
+
+.pf-redes { display: flex; align-items: center; gap: 20px; }
+.pf-red { color: var(--oro); background: none; border: 0; padding: 6px; cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pf-red svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pf-red:hover { color: #f3d689; transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 6px 12px rgba(216, 183, 104, 0.35)); }
+
+/* Columnas */
+.pf-columnas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 24px; padding-top: 8px; }
+@media (min-width: 640px) { .pf-columnas { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .pf-columnas { grid-template-columns: repeat(6, 1fr); } }
+.pf-col h3 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.02em; color: var(--menta); margin-bottom: 14px; }
+.pf-col li + li { margin-top: 10px; }
+.pf-enlace {
+    position: relative; display: inline-block; padding: 0 0 2px; border: 0; background: none; cursor: pointer; text-align: left;
+    font: inherit; font-size: 14px; color: var(--texto);
+    transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+}
+.pf-enlace::after { content: ''; position: absolute; left: 0; bottom: 0; width: 0; height: 1.5px; background: var(--oro); border-radius: 2px; transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.pf-enlace:hover, .pf-enlace.pf-activo { color: var(--oro); transform: translateX(3px); }
+.pf-enlace:hover::after, .pf-enlace.pf-activo::after { width: 100%; }
+.pf-enlace.pf-activo { font-weight: 500; }
+
+/* Ventana de información */
+.pf-modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 6, 0.6); backdrop-filter: blur(4px); font-family: 'Inter', system-ui, sans-serif; }
+.pf-modal.pf-abierto { display: flex; }
+.pf-modal-caja { width: 100%; max-width: 448px; background: var(--oscuro); color: #fff; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 28px; box-shadow: 0 30px 70px -10px rgba(0, 0, 0, 0.7); transform: scale(0.95); opacity: 0; transition: all 0.3s ease; }
+.pf-modal.pf-visible .pf-modal-caja { transform: scale(1); opacity: 1; }
+.pf-modal-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.pf-insignia { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(72, 207, 152, 0.15); color: var(--menta); }
+.pf-cerrar { width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, 0.06); color: #cbd5d5; font-size: 16px; line-height: 1; transition: background 0.2s, color 0.2s; }
+.pf-cerrar:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.pf-modal-caja h4 { margin: 0 0 8px; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight: 700; font-size: 20px; color: #fff; }
+.pf-modal-caja p { margin: 0 0 24px; font-size: 14px; line-height: 1.7; color: var(--texto); }
+.pf-modal-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.pf-modal-pie span { font-size: 12px; color: var(--apagado); }
+.pf-entendido { padding: 8px 16px; border-radius: 12px; border: 0; cursor: pointer; background: var(--oro); color: var(--mas-oscuro); font: 600 12px 'Inter', sans-serif; transition: filter 0.2s; }
+.pf-entendido:hover { filter: brightness(1.1); }
+
+/* Aviso flotante */
+.pf-aviso { position: fixed; right: 20px; bottom: 20px; z-index: 1001; pointer-events: none; transform: translateY(48px); opacity: 0; transition: all 0.3s ease; }
+.pf-aviso.pf-ver { transform: none; opacity: 1; }
+.pf-aviso div { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--mas-oscuro); border: 1px solid rgba(216, 183, 104, 0.4); box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5); font: 500 13px 'Inter', sans-serif; color: var(--texto); }
+.pf-aviso i { width: 10px; height: 10px; border-radius: 50%; background: var(--oro); animation: pfPulso 1.6s ease-in-out infinite; }
+@keyframes pfPulso { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-onda { animation: none; }
+    .pf-reveal { opacity: 1; transform: none; transition: none; }
+}

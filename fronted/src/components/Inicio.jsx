@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import '../index.css';
 import '../inicio.css';
+import Pie from './Pie';
 
 // Tarjeta con ligera inclinación 3D al pasar el mouse
 function TarjetaModelo({ img, nombre }) {
@@ -112,10 +113,8 @@ export default function Inicio() {
                 </div>
             </section>
 
-            {/* Footer */}
-            <footer className="ie-pie">
-                <p>© 2026 Pollería La Paz - Todos los derechos reservados.</p>
-            </footer>
+            {/* Pie de página (debajo de todo) */}
+            <Pie />
         </div>
     );
 }
