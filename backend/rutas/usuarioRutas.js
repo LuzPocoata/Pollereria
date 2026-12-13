@@ -31,7 +31,8 @@ rutas.post('/registrar', [
 
 rutas.post('/solicitar-recuperacion', [body('email').trim().isEmail().withMessage('Correo electrónico inválido'), validar], solicitarRecuperacion);
 rutas.post('/restablecer-password', [
-    body('token').notEmpty().withMessage('Token requerido'),
+    body('email').trim().isEmail().withMessage('Correo electrónico inválido'),
+    body('codigo').trim().matches(/^\d{6}$/).withMessage('El código de seguridad tiene 6 dígitos'),
     body('nuevaPassword').isLength({ min: 8, max: 100 }).withMessage('La contraseña debe tener al menos 8 caracteres'),
     validar
 ], restablecerPassword);

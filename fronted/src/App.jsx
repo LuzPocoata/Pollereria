@@ -8,7 +8,6 @@ import DashboardDueno from './components/DashboardDueno';
 import EstadisticasDueno from './components/EstadisticasDueno';
 import PedidosDueno from './components/PedidosDueno';
 import Recuperar from './components/Recuperar';
-import Restablecer from './components/Restablecer';
 import MisPedidos from './components/MisPedidos';
 import ContactoDueno from './components/ContactoDueno';
 import AccesosDueno from './components/AccesosDueno';
@@ -41,7 +40,6 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/recuperar" element={<Recuperar />} />
-        <Route path="/restablecer/:token" element={<Restablecer />} />
 
         {/* Rutas Protegidas para Clientes */}
         <Route path="/catalogo" element={<RutaProtegida><Catalogo /></RutaProtegida>} />

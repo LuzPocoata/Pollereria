@@ -13,5 +13,6 @@ export const Usuario = sequelize.define('usuarios', {
     bloqueado_hasta: { type: DataTypes.DATE, allowNull: true },
     estado: { type: DataTypes.BOOLEAN, defaultValue: true },
     reset_token: { type: DataTypes.STRING(255), allowNull: true },
+    reset_intentos: { type: DataTypes.INTEGER, defaultValue: 0 },
     reset_token_expira: { type: DataTypes.DATE, allowNull: true }
 });

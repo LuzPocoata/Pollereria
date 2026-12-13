@@ -115,50 +115,115 @@ export const registrar = seguro('Error en el servidor', async (req, res) => {
     res.status(201).json({ mensaje: 'Usuario registrado exitosamente' });
 });
 
-// ---------- RECUPERAR CONTRASEÑA (enlace por correo) ----------
-export const solicitarRecuperacion = seguro('Error al procesar la solicitud', async (req, res) => {
+// ---------- RECUPERAR CONTRASEÑA (código de seguridad de 6 dígitos por correo) ----------
+const CODIGO_MINUTOS = 15;      // vigencia del código
+const CODIGO_MAX_INTENTOS = 5;  // intentos equivocados antes de invalidarlo
+const REENVIO_SEGUNDOS = 60;    // espera mínima entre un código y otro
+
+const hashCodigo = (email, codigo) =>
+    crypto.createHmac('sha256', SECRET_KEY || 'x').update(`${email}:${codigo}`).digest('hex');
+
+const smtpConfigurado = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+
+const enviarCodigo = async (usuario, codigo) => {
+    const puerto = Number(process.env.SMTP_PORT || 465);
+    const transporte = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: puerto,
+        secure: puerto === 465, // 465 = SSL directo; 587 = STARTTLS
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000
+    });
+    await transporte.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: usuario.email,
+        subject: `${codigo} es tu código de seguridad - Pollería La Paz`,
+        text: `Hola ${usuario.nombre}, tu código de seguridad es ${codigo}. Vence en ${CODIGO_MINUTOS} minutos. Si no lo solicitaste, ignora este mensaje.`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;border:1px solid #e5e5e5;border-radius:10px;overflow:hidden">
+  <div style="background:#0056b3;color:#fff;padding:16px 22px;font-size:18px;font-weight:bold">Pollería La Paz</div>
+  <div style="padding:24px 22px;color:#333">
+    <p>Hola <strong>${usuario.nombre}</strong>,</p>
+    <p>Usa este código de seguridad para restablecer tu contraseña:</p>
+    <p style="font-size:34px;letter-spacing:8px;font-weight:bold;text-align:center;background:#f4f7fb;border-radius:8px;padding:14px 0;margin:18px 0;color:#0056b3">${codigo}</p>
+    <p style="font-size:14px;color:#666">El código vence en ${CODIGO_MINUTOS} minutos y solo sirve una vez. Si no lo solicitaste, ignora este mensaje: tu contraseña no cambiará.</p>
+  </div></div>`
+    });
+};
+
+export const solicitarRecuperacion = seguro('No se pudo enviar el código. Inténtalo de nuevo en unos minutos.', async (req, res) => {
     const email = String(req.body.email).trim().toLowerCase();
-    const respuesta = { mensaje: 'Si el correo existe, recibirás un enlace para restablecer tu contraseña' };
+    // Respuesta idéntica exista o no el correo (así no se puede averiguar quién está registrado)
+    const respuesta = { mensaje: `Si el correo está registrado, te enviamos un código de seguridad de 6 dígitos. Revisa tu bandeja de entrada o spam. Vence en ${CODIGO_MINUTOS} minutos.` };
+
+    if (!smtpConfigurado()) {
+        return res.status(503).json({ mensaje: 'El envío de correos aún no está configurado. Avisa al administrador del sistema.' });
+    }
 
     const usuario = await Usuario.findOne({ where: { email } });
-    if (!usuario) return res.status(200).json(respuesta);
+    if (!usuario || !usuario.estado) return res.json(respuesta);
 
-    const tokenRecuperacion = crypto.randomBytes(20).toString('hex');
-    await usuario.update({ reset_token: tokenRecuperacion, reset_token_expira: new Date(Date.now() + 3600000) });
-    const enlace = `${FRONTEND_URL}/restablecer/${tokenRecuperacion}`;
-
-    if (process.env.SMTP_HOST) {
-        const transporte = nodemailer.createTransport({
-            host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT || 587),
-            secure: Number(process.env.SMTP_PORT) === 465,
-            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        });
-        await transporte.sendMail({
-            from: process.env.SMTP_FROM || process.env.SMTP_USER,
-            to: usuario.email,
-            subject: 'Restablecer contraseña - Pollería La Paz',
-            html: `<p>Hola ${usuario.nombre},</p><p>Para restablecer tu contraseña haz clic aquí (válido 1 hora):</p><p><a href="${enlace}">${enlace}</a></p><p>Si no lo solicitaste, ignora este mensaje.</p>`
-        });
-    } else {
-        console.log(`SMTP no configurado. Enlace de recuperación: ${enlace}`);
+    // Evita enviar códigos seguidos (spam): si ya se mandó uno hace menos de 60 s, no se reenvía
+    if (usuario.reset_token_expira) {
+        const enviadoHace = Date.now() - (new Date(usuario.reset_token_expira).getTime() - CODIGO_MINUTOS * 60000);
+        if (enviadoHace >= 0 && enviadoHace < REENVIO_SEGUNDOS * 1000) return res.json(respuesta);
     }
-    res.status(200).json(respuesta);
+
+    const codigo = String(crypto.randomInt(100000, 1000000));
+    await usuario.update({
+        reset_token: hashCodigo(email, codigo), // en la base solo se guarda el hash, nunca el código
+        reset_token_expira: new Date(Date.now() + CODIGO_MINUTOS * 60000),
+        reset_intentos: 0
+    });
+
+    try {
+        await enviarCodigo(usuario, codigo);
+    } catch (error) {
+        await usuario.update({ reset_token: null, reset_token_expira: null });
+        throw error; // queda registrado en la bitácora de errores del programador
+    }
+    res.json(respuesta);
 });
 
-export const restablecerPassword = seguro('Error al restablecer', async (req, res) => {
-    const { token, nuevaPassword } = req.body;
+export const restablecerPassword = seguro('Error al restablecer la contraseña', async (req, res) => {
+    const email = String(req.body.email).trim().toLowerCase();
+    const codigo = String(req.body.codigo).trim();
+    const { nuevaPassword } = req.body;
+
     if (fuerzaPassword(nuevaPassword) < 3) {
         return res.status(400).json({ mensaje: 'La contraseña debe ser Fuerte: 8+ caracteres, mayúsculas y minúsculas, un número y un símbolo.' });
     }
-    const usuario = await Usuario.findOne({
-        where: { reset_token: token, reset_token_expira: { [Op.gt]: new Date() } }
-    });
-    if (!usuario) return res.status(400).json({ mensaje: 'Token inválido o expirado' });
+
+    const usuario = await Usuario.findOne({ where: { email } });
+    const vigente = usuario && usuario.reset_token && usuario.reset_token_expira && new Date(usuario.reset_token_expira) > new Date();
+    if (!vigente) return res.status(400).json({ mensaje: 'El código no es válido o ya venció. Solicita uno nuevo.' });
+
+    if (usuario.reset_intentos >= CODIGO_MAX_INTENTOS) {
+        await usuario.update({ reset_token: null, reset_token_expira: null, reset_intentos: 0 });
+        return res.status(400).json({ mensaje: 'Demasiados intentos. Solicita un código nuevo.' });
+    }
+
+    const esperado = Buffer.from(usuario.reset_token, 'hex');
+    const recibido = Buffer.from(hashCodigo(email, codigo), 'hex');
+    const correcto = esperado.length === recibido.length && crypto.timingSafeEqual(esperado, recibido);
+
+    if (!correcto) {
+        const intentos = usuario.reset_intentos + 1;
+        if (intentos >= CODIGO_MAX_INTENTOS) {
+            await usuario.update({ reset_token: null, reset_token_expira: null, reset_intentos: 0 });
+            return res.status(400).json({ mensaje: 'Demasiados intentos. Solicita un código nuevo.' });
+        }
+        await usuario.update({ reset_intentos: intentos });
+        return res.status(400).json({ mensaje: `Código incorrecto. Intentos restantes: ${CODIGO_MAX_INTENTOS - intentos}.` });
+    }
 
     const hash = await bcrypt.hash(nuevaPassword, 10);
-    await usuario.update({ password: hash, reset_token: null, reset_token_expira: null, intentos_fallidos: 0, bloqueado_hasta: null });
-    res.json({ mensaje: 'Contraseña actualizada' });
+    await usuario.update({
+        password: hash, reset_token: null, reset_token_expira: null, reset_intentos: 0,
+        intentos_fallidos: 0, bloqueado_hasta: null
+    });
+    res.json({ mensaje: 'Contraseña actualizada. Ya puedes iniciar sesión.' });
 });
 
 // ---------- LOGOUT (registra la salida) ----------
