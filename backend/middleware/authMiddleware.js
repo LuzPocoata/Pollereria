@@ -2,13 +2,9 @@ import jwt from 'jsonwebtoken';
 
 export const SECRET_KEY = process.env.JWT_SECRET;
 
+// Verifica el token (header Authorization: Bearer <token>)
 export const verificarToken = (req, res, next) => {
-    let token = req.headers['authorization'];
-
-    // Si no viene en el header, buscar en la URL (para abrir PDFs en otra pestaña)
-    if (!token && req.query.token) {
-        token = `Bearer ${req.query.token}`;
-    }
+    const token = req.headers['authorization'];
 
     if (!token) {
         return res.status(403).json({ mensaje: 'Token requerido' });
@@ -23,9 +19,13 @@ export const verificarToken = (req, res, next) => {
     }
 };
 
-export const soloDueno = (req, res, next) => {
-    if (req.usuario.rol !== 'dueno') {
-        return res.status(403).json({ mensaje: 'Acceso denegado. Se requiere rol de dueño.' });
+const soloRol = (rol, nombre) => (req, res, next) => {
+    if (req.usuario.rol !== rol) {
+        return res.status(403).json({ mensaje: `Acceso denegado. Se requiere rol de ${nombre}.` });
     }
     next();
 };
+
+export const soloDueno = soloRol('dueno', 'dueño');
+export const soloProgramador = soloRol('programador', 'programador');
+export const soloCliente = soloRol('cliente', 'cliente');

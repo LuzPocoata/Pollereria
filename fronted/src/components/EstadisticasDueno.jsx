@@ -1,23 +1,20 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import DuenoLayout from './DuenoLayout';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
-import { API_URL } from '../config';
 
 export default function EstadisticasDueno() {
     const [data, setData] = useState({ pedidosPorEstado: [], telasMasCotizadas: [] });
-    const token = localStorage.getItem('token');
 
     const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#dc3545'];
 
     useEffect(() => {
-        axios.get(`${API_URL}/cotizaciones/estadisticas`, { headers: { Authorization: `Bearer ${token}` } })
+        api.get('/cotizaciones/estadisticas')
             .then(res => {
-                console.log("Datos del backend:", res.data);
                 setData(res.data);
             })
             .catch(err => console.error("Error al cargar gráficos:", err));
-    }, [token]);
+    }, []);
 
     return (
         <DuenoLayout>
@@ -27,10 +24,10 @@ export default function EstadisticasDueno() {
                 <div style={{display: 'flex', flexWrap: 'wrap', gap: '30px', justifyContent: 'center'}}>
                     
                     {/* Gráfico 1: Pedidos por Estado */}
-                    <div className="card" style={{flex: '1', minWidth: '400px', maxWidth: '450px', margin: 0, background: 'white', padding: '20px'}}>
+                    <div className="card" style={{flex: '1', minWidth: 'min(100%, 320px)', maxWidth: '450px', margin: 0, background: 'white', padding: '20px'}}>
                         <h3>Estado de los Pedidos</h3>
                         <p style={{fontSize: '13px', color: '#666', marginBottom: '15px'}}>
-                            Muestra cuántas cotizaciones están pendientes, en confección, terminadas o canceladas.
+                            Muestra cuántas cotizaciones están pendientes, en proceso, entregados o cancelados.
                         </p>
                         
                         <div style={{width: '100%', height: 300}}>
@@ -53,7 +50,7 @@ export default function EstadisticasDueno() {
                     </div>
 
                     {/* Gráfico 2: Telas más Cotizadas */}
-                    <div className="card" style={{flex: '1', minWidth: '400px', maxWidth: '450px', margin: 0, background: 'white', padding: '20px'}}>
+                    <div className="card" style={{flex: '1', minWidth: 'min(100%, 320px)', maxWidth: '450px', margin: 0, background: 'white', padding: '20px'}}>
                         <h3>Tipos de Tela más Solicitados</h3>
                         <p style={{fontSize: '13px', color: '#666', marginBottom: '15px'}}>
                             Indica qué telas prefieren los clientes al cotizar.

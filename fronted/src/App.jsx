@@ -11,7 +11,11 @@ import Recuperar from './components/Recuperar';
 import Restablecer from './components/Restablecer';
 import MisPedidos from './components/MisPedidos';
 import ContactoDueno from './components/ContactoDueno';
-import Reporte from './components/Reporte';
+import AccesosDueno from './components/AccesosDueno';
+import ProveedoresDueno from './components/ProveedoresDueno';
+import VentasDueno from './components/VentasDueno';
+import ReportesDueno from './components/ReportesDueno';
+import ProgramadorPanel from './components/ProgramadorPanel';
 
 // Componente para proteger rutas
 const RutaProtegida = ({ children, rolRequerido }) => {
@@ -21,8 +25,9 @@ const RutaProtegida = ({ children, rolRequerido }) => {
     // Si no hay token, redirigir al login
     if (!token) return <Navigate to="/login" />;
     
-    // Si la ruta requiere un rol específico y no coincide, redirigir
-    if (rolRequerido && rol !== rolRequerido) return <Navigate to="/login" />;
+    // Cada rol solo entra a lo suyo: sin rol indicado la ruta es de la clienta
+    const esperado = rolRequerido || 'cliente';
+    if (rol !== esperado) return <Navigate to="/login" />;
     
     return children;
 };
@@ -43,12 +48,17 @@ function App() {
         <Route path="/cotizador/:id" element={<RutaProtegida><Cotizador /></RutaProtegida>} />
         <Route path="/mis-pedidos" element={<RutaProtegida><MisPedidos /></RutaProtegida>} />
         <Route path="/contacto-dueno" element={<RutaProtegida><ContactoDueno /></RutaProtegida>} />
-        <Route path="/reporte/catalogo" element={<RutaProtegida><Reporte modo="catalogo" /></RutaProtegida>} />
 
         {/* Rutas Protegidas para el Dueño */}
         <Route path="/dashboard-dueno" element={<RutaProtegida rolRequerido="dueno"><DashboardDueno /></RutaProtegida>} />
         <Route path="/dashboard-dueno/pedidos" element={<RutaProtegida rolRequerido="dueno"><PedidosDueno /></RutaProtegida>} />
-        <Route path="/reporte/productos" element={<RutaProtegida rolRequerido="dueno"><Reporte modo="productos" /></RutaProtegida>} />
+        <Route path="/dashboard-dueno/proveedores" element={<RutaProtegida rolRequerido="dueno"><ProveedoresDueno /></RutaProtegida>} />
+        <Route path="/dashboard-dueno/ventas" element={<RutaProtegida rolRequerido="dueno"><VentasDueno /></RutaProtegida>} />
+        <Route path="/dashboard-dueno/reportes" element={<RutaProtegida rolRequerido="dueno"><ReportesDueno /></RutaProtegida>} />
+        <Route path="/dashboard-dueno/accesos" element={<RutaProtegida rolRequerido="dueno"><AccesosDueno /></RutaProtegida>} />
+
+        {/* Ruta Protegida para el Programador */}
+        <Route path="/programador" element={<RutaProtegida rolRequerido="programador"><ProgramadorPanel /></RutaProtegida>} />
         <Route path="/dashboard-dueno/estadisticas" element={<RutaProtegida rolRequerido="dueno"><EstadisticasDueno /></RutaProtegida>} />
         
         {/* Ruta de error / Redirección por defecto */}

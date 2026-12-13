@@ -1,0 +1,136 @@
+import { useState, useEffect, useCallback } from 'react';
+import ProgramadorLayout from './ProgramadorLayout';
+import api, { mensajeError } from '../api';
+import { fechaHora } from '../utils/formato';
+
+const mb = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(2)} MB` : `${(b / 1024).toFixed(1)} KB`);
+
+export default function ProgramadorPanel() {
+    const [pestana, setPestana] = useState('estado');
+    const [estado, setEstado] = useState(null);
+    const [errores, setErrores] = useState([]);
+    const [respaldos, setRespaldos] = useState([]);
+    const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
+    const [ocupado, setOcupado] = useState(false);
+
+    const cargar = useCallback(async () => {
+        try {
+            const [e, er, r] = await Promise.all([api.get('/programador/estado'), api.get('/programador/errores'), api.get('/programador/respaldos')]);
+            setEstado(e.data); setErrores(er.data); setRespaldos(r.data);
+        } catch (err) {
+            setMensaje({ tipo: 'peligro', texto: mensajeError(err, 'No se pudo cargar el panel') });
+        }
+    }, []);
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    useEffect(() => { cargar(); }, [cargar]);
+
+    const crearRespaldo = async () => {
+        setOcupado(true);
+        try {
+            await api.post('/programador/respaldos');
+            setMensaje({ tipo: 'ok', texto: 'Respaldo creado correctamente.' });
+            cargar();
+        } catch (err) { setMensaje({ tipo: 'peligro', texto: mensajeError(err, 'No se pudo crear el respaldo') }); }
+        finally { setOcupado(false); }
+    };
+
+    const descargar = async (r) => {
+        try {
+            const res = await api.get(`/programador/respaldos/${r.id}/descargar`, { responseType: 'blob' });
+            const url = URL.createObjectURL(res.data);
+            const a = document.createElement('a');
+            a.href = url; a.download = `respaldo-pollereria-${r.id}.json`; a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) { setMensaje({ tipo: 'peligro', texto: mensajeError(err, 'No se pudo descargar') }); }
+    };
+
+    const limpiarErrores = async () => {
+        if (!window.confirm('¿Limpiar toda la bitácora de errores?')) return;
+        try { await api.delete('/programador/errores'); cargar(); }
+        catch (err) { setMensaje({ tipo: 'peligro', texto: mensajeError(err) }); }
+    };
+
+    const pestanas = [['estado', 'Estado y base de datos'], ['errores', `Bitácora de errores (${errores.length})`], ['respaldos', 'Respaldos'], ['modulos', 'Módulos']];
+
+    return (
+        <ProgramadorLayout>
+            <div className="panel">
+                <h2>Panel del Programador</h2>
+                <div className="filtros">
+                    {pestanas.map(([k, t]) => <button key={k} className={`chip ${pestana === k ? 'activo' : ''}`} onClick={() => setPestana(k)}>{t}</button>)}
+                    <button className="btn btn-gray" style={{width: 'auto', margin: 0, padding: '8px 14px'}} onClick={cargar}>🔄 Actualizar</button>
+                </div>
+                {mensaje.texto && <div className={`aviso ${mensaje.tipo}`}>{mensaje.texto}</div>}
+
+                {pestana === 'estado' && estado && (
+                    <>
+                        <div className="tarjetas">
+                            <div className="tarjeta-dato verde"><small>Servidor</small><strong>{estado.servidor.entorno}</strong></div>
+                            <div className="tarjeta-dato"><small>Node.js</small><strong>{estado.servidor.node}</strong></div>
+                            <div className="tarjeta-dato amarillo"><small>Base de datos</small><strong style={{fontSize: '15px'}}>{estado.baseDatos.motor}</strong></div>
+                            <div className="tarjeta-dato rojo"><small>Errores registrados</small><strong>{errores.length}</strong></div>
+                        </div>
+                        <div className="tabla-wrap">
+                            <table className="tabla">
+                                <thead><tr><th>Tabla</th><th className="num">Registros</th><th className="num">Tamaño</th></tr></thead>
+                                <tbody>{estado.baseDatos.tablas.map(t => (
+                                    <tr key={t.tabla}><td>{t.tabla}</td><td className="num">{t.registros}</td><td className="num">{mb(t.bytes)}</td></tr>
+                                ))}</tbody>
+                            </table>
+                        </div>
+                    </>
+                )}
+
+                {pestana === 'errores' && (
+                    <>
+                        <div className="filtros"><button className="btn btn-red" style={{width: 'auto', margin: 0, padding: '8px 16px'}} onClick={limpiarErrores} disabled={errores.length === 0}>Limpiar bitácora</button></div>
+                        <div className="tabla-wrap">
+                            <table className="tabla">
+                                <thead><tr><th>Fecha</th><th>Método</th><th>Ruta</th><th>HTTP</th><th>Mensaje</th></tr></thead>
+                                <tbody>
+                                    {errores.length === 0 && <tr><td colSpan="5" style={{textAlign: 'center', color: '#666'}}>Sin errores registrados 🎉</td></tr>}
+                                    {errores.map(e => (
+                                        <tr key={e.id}><td>{fechaHora(e.fecha)}</td><td>{e.metodo}</td><td>{e.ruta}</td><td>{e.estado_http}</td><td style={{maxWidth: '380px', wordBreak: 'break-word'}}>{e.mensaje}</td></tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </>
+                )}
+
+                {pestana === 'respaldos' && (
+                    <>
+                        <div className="aviso ok">Se crea un respaldo automático cada domingo. Se conservan los últimos 8. También puedes crear uno manual y descargarlo (JSON).</div>
+                        <div className="filtros"><button className="btn btn-green" style={{width: 'auto', margin: 0, padding: '10px 20px'}} onClick={crearRespaldo} disabled={ocupado}>{ocupado ? 'Creando...' : '💾 Crear respaldo ahora'}</button></div>
+                        <div className="tabla-wrap">
+                            <table className="tabla">
+                                <thead><tr><th>N°</th><th>Fecha</th><th>Tipo</th><th>Contenido</th><th></th></tr></thead>
+                                <tbody>
+                                    {respaldos.length === 0 && <tr><td colSpan="5" style={{textAlign: 'center', color: '#666'}}>Aún no hay respaldos.</td></tr>}
+                                    {respaldos.map(r => (
+                                        <tr key={r.id}>
+                                            <td>{r.id}</td><td>{fechaHora(r.fecha)}</td>
+                                            <td><span className="badge" style={{background: r.tipo === 'automatico' ? '#6f42c1' : '#0056b3'}}>{r.tipo}</span></td>
+                                            <td><small>{Object.entries(r.resumen).map(([k, v]) => `${k}: ${v}`).join(' · ')}</small></td>
+                                            <td><button className="btn btn-blue" style={{width: 'auto', margin: 0, padding: '6px 14px'}} onClick={() => descargar(r)}>⬇️ Descargar</button></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </>
+                )}
+
+                {pestana === 'modulos' && estado && (
+                    <div className="tabla-wrap">
+                        <table className="tabla">
+                            <thead><tr><th>Módulo (dependencia del backend)</th><th>Versión</th></tr></thead>
+                            <tbody>{Object.entries(estado.modulos).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        </ProgramadorLayout>
+    );
+}

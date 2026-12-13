@@ -7,6 +7,7 @@ export const Producto = sequelize.define('productos', {
     tipo_tela: { type: DataTypes.STRING(50), allowNull: false },
     color_tela: { type: DataTypes.STRING(50), allowNull: false },
     imagen_url: { type: DataTypes.TEXT },
+    descripcion: { type: DataTypes.TEXT },
     precio_base: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
     precio_metro: { type: DataTypes.DECIMAL(10, 2), defaultValue: 30.00 },
     precio_vasta: { type: DataTypes.DECIMAL(10, 2), defaultValue: 10.00 },

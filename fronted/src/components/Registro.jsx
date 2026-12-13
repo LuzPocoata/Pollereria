@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { API_URL } from '../config';
 
 export default function Registro() {
-    const [form, setForm] = useState({ nombre: '', email: '', password: '' });
+    const [form, setForm] = useState({ nombre: '', email: '', celular: '', cintura_habitual: '', password: '' });
     const [error, setError] = useState('');
     const navigate = useNavigate();
 
@@ -34,6 +34,10 @@ export default function Registro() {
         e.preventDefault();
         if (requisitosCumplidos < 3) {
             setError('La contraseña debe cumplir con los 3 requisitos (ser Fuerte) para registrarse.');
+            return;
+        }
+        if (!/^[67]\d{7}$/.test(form.celular)) {
+            setError('El celular debe tener 8 dígitos y empezar con 6 o 7.');
             return;
         }
         try {
@@ -74,6 +78,16 @@ export default function Registro() {
                             <input type="email" name="email" value={form.email} onChange={handleChange} required placeholder="correo@ejemplo.com" />
                         </div>
                         
+                        <div className="register-input-group">
+                            <label>Celular</label>
+                            <input type="tel" name="celular" value={form.celular} onChange={e => setForm({ ...form, celular: e.target.value.replace(/\D/g, '').slice(0, 8) })} required placeholder="71234567" inputMode="numeric" />
+                        </div>
+
+                        <div className="register-input-group">
+                            <label>Cintura habitual (cm) - opcional</label>
+                            <input type="number" name="cintura_habitual" value={form.cintura_habitual} onChange={handleChange} placeholder="Ej: 70" min="40" max="200" step="0.5" />
+                        </div>
+
                         <div className="register-input-group">
                             <label>Contraseña</label>
                             <input type="password" name="password" value={form.password} onChange={handleChange} required placeholder="********" />

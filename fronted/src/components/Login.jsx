@@ -4,44 +4,52 @@ import { useNavigate, Link } from 'react-router-dom';
 import { API_URL } from '../config';
 
 export default function Login() {
-    const [email, setEmail] = useState('');
+    const [identificador, setIdentificador] = useState('');
     const [password, setPassword] = useState('');
     const [captchaEscrito, setCaptchaEscrito] = useState('');
-    const [captchaGenerado, setCaptchaGenerado] = useState('');
+    const [captchaToken, setCaptchaToken] = useState('');
+    const [captchaImg, setCaptchaImg] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [bloqueo, setBloqueo] = useState(null);
     const navigate = useNavigate();
 
-    const generarCaptcha = () => {
-        const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        let resultado = '';
-        for (let i = 0; i < 4; i++) {
-            resultado += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+    // El CAPTCHA lo genera y valida el servidor
+    const generarCaptcha = async () => {
+        try {
+            const res = await axios.get(`${API_URL}/usuarios/captcha`);
+            setCaptchaEscrito('');
+            setCaptchaToken(res.data.captchaToken);
+            setCaptchaImg(res.data.imagen);
+        } catch {
+            setCaptchaImg('');
+            setError('No se pudo cargar el código de seguridad. Revisa tu conexión.');
         }
-        setCaptchaGenerado(resultado);
-        setCaptchaEscrito('');
     };
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { generarCaptcha(); }, []);
 
     const handleLogin = async (e) => {
         e.preventDefault();
         setError('');
         try {
-            const res = await axios.post(`${API_URL}/usuarios/login`, { 
-                email, password, captchaEscrito, captchaGenerado 
+            const res = await axios.post(`${API_URL}/usuarios/login`, {
+                identificador, password, captchaEscrito, captchaToken
             });
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('rol', res.data.rol);
             localStorage.setItem('nombre', res.data.nombre);
-            
+            if (res.data.cintura_habitual) localStorage.setItem('cintura_habitual', res.data.cintura_habitual);
+            else localStorage.removeItem('cintura_habitual');
+
             if (res.data.rol === 'dueno') navigate('/dashboard-dueno');
+            else if (res.data.rol === 'programador') navigate('/programador');
             else navigate('/catalogo');
         } catch (err) {
             if (err.response && err.response.status === 403) {
                 setBloqueo(err.response.data.tiempoRestante || 20);
-                setTimeout(() => setBloqueo(null), 20000);
+                setTimeout(() => setBloqueo(null), (err.response.data.tiempoRestante || 20) * 1000);
             }
             setError(err.response?.data?.mensaje || 'Error de conexión');
             generarCaptcha();
@@ -62,8 +70,8 @@ export default function Login() {
 
                     <form onSubmit={handleLogin}>
                         <div className="register-input-group">
-                            <label>Usuario (Correo)</label>
-                            <input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="correo@ejemplo.com" />
+                            <label>Correo o celular</label>
+                            <input type="text" value={identificador} onChange={e => setIdentificador(e.target.value)} required placeholder="correo@ejemplo.com o 71234567" autoComplete="username" />
                         </div>
                         
                         <div className="register-input-group">
@@ -79,14 +87,14 @@ export default function Login() {
                         <div className="register-input-group">
                             <label>Código de Seguridad</label>
                             <div style={{display: 'flex', gap: '10px', marginBottom: '10px'}}>
-                                <div style={{flex: 1, background: '#e0f7fa', color: '#333', textAlign: 'center', fontSize: '1.5rem', fontWeight: 'bold', letterSpacing: '5px', padding: '10px', borderRadius: '6px', userSelect: 'none', textDecoration: 'line-through'}}>
-                                    {captchaGenerado}
+                                <div style={{flex: 1, background: '#f1f1f1', textAlign: 'center', padding: '4px', borderRadius: '6px', userSelect: 'none', minHeight: '54px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                                    {captchaImg ? <img src={captchaImg} alt="Código de seguridad" style={{maxWidth: '100%', height: '54px'}} /> : <span style={{color: '#666'}}>Cargando...</span>}
                                 </div>
                                 <button type="button" onClick={generarCaptcha} style={{background:'#555', border:'none', borderRadius:'6px', padding:'0 15px', cursor:'pointer', fontSize: '1.2rem', color: 'white'}} title="Cambiar código">
                                     🔄
                                 </button>
                             </div>
-                            <input type="text" placeholder="Ingresa el código aquí" value={captchaEscrito} onChange={e => setCaptchaEscrito(e.target.value)} required style={{marginTop: '10px'}} />
+                            <input type="text" placeholder="Ingresa el código aquí" maxLength={5} autoComplete="off" value={captchaEscrito} onChange={e => setCaptchaEscrito(e.target.value)} required style={{marginTop: '10px'}} />
                         </div>
 
                         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', fontSize: '0.85rem'}}>

@@ -11,6 +11,6 @@ export const Cotizacion = sequelize.define('cotizaciones', {
     cintura: { type: DataTypes.DECIMAL(5, 2), allowNull: false },
     cantidad_adornos: { type: DataTypes.INTEGER, defaultValue: 0 },
     total: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
-    estado: { type: DataTypes.STRING(15), defaultValue: 'pendiente' },
+    estado: { type: DataTypes.STRING(15), defaultValue: 'pendiente' }, // pendiente | en_proceso | entregado | cancelado
     fecha: { type: DataTypes.DATE, defaultValue: DataTypes.NOW }
 });

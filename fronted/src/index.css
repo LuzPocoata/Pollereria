@@ -339,3 +339,76 @@ h2 {
     align-items: center;
     border: 1px solid #eee;
 }
+
+/* =========================================
+   7. PANELES (Dueño / Programador): tablas, filtros, tarjetas
+   ========================================= */
+.panel { padding: 30px 20px; max-width: 1150px; margin: 0 auto; }
+.panel > h2 { margin-top: 0; }
+.nav-links { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; }
+.nav-links a { color: white; text-decoration: none; font-size: 15px; padding: 4px 0; border-bottom: 2px solid transparent; }
+.nav-links a:hover, .nav-links a.activo { border-bottom-color: white; }
+
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.filtros select, .filtros input[type="text"], .filtros input[type="number"] {
+    padding: 9px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; background: white; max-width: 100%;
+}
+.chip { padding: 8px 16px; border: 1px solid #0056b3; border-radius: 20px; background: white; color: #0056b3; cursor: pointer; font-size: 14px; font-weight: 600; }
+.chip.activo { background: #0056b3; color: white; }
+
+.tabla-wrap { overflow-x: auto; background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.tabla { width: 100%; border-collapse: collapse; min-width: 620px; }
+.tabla th { background: #0056b3; color: white; padding: 11px 12px; text-align: left; font-size: 14px; white-space: nowrap; }
+.tabla td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: middle; }
+.tabla tr:hover td { background: #f8fbff; }
+.tabla td.num, .tabla th.num { text-align: right; white-space: nowrap; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: uppercase; color: white; }
+
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 15px; margin-bottom: 22px; }
+.tarjeta-dato { background: white; border-radius: 8px; padding: 16px 18px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 5px solid #0056b3; }
+.tarjeta-dato small { color: #666; display: block; margin-bottom: 4px; }
+.tarjeta-dato strong { font-size: 22px; }
+.tarjeta-dato.verde { border-left-color: #28a745; }
+.tarjeta-dato.amarillo { border-left-color: #ffc107; }
+.tarjeta-dato.rojo { border-left-color: #dc3545; }
+
+.aviso { padding: 12px 16px; border-radius: 6px; margin-bottom: 18px; font-size: 14px; }
+.aviso.alerta { background: #fff3cd; color: #664d03; border: 1px solid #ffecb5; }
+.aviso.peligro { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+.aviso.ok { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+
+.form-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 22px; }
+.form-panel h3 { margin-top: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.form-grid label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+.form-grid input, .form-grid select { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+
+/* Registro: el formulario ahora es más largo, permitir scroll */
+.register-right { overflow-y: auto; }
+.register-form-box { margin: auto; }
+
+/* =========================================
+   8. RESPONSIVE (celulares y tablets)
+   ========================================= */
+#root { width: 100%; height: auto; min-height: 100vh; }
+
+@media (max-width: 900px) {
+    .register-container { flex-direction: column; height: auto; min-height: 100vh; width: 100%; overflow: visible; }
+    .register-container-reverse { flex-direction: column; }
+    .register-left { padding: 40px 24px; flex: none; min-height: 200px; }
+    .register-left h1 { font-size: 2.2rem; }
+    .register-right { flex: none; overflow-y: visible; }
+    .register-form-box { padding: 28px 20px; }
+}
+
+@media (max-width: 700px) {
+    .navbar { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
+    .navbar .nav-links, .navbar > div { gap: 8px 14px !important; flex-wrap: wrap; }
+    .navbar h2 { font-size: 17px; }
+    .panel { padding: 20px 12px; }
+    .dashboard-container { padding: 12px; }
+    .dashboard-container .card, .card { max-width: 100% !important; padding: 20px; }
+    .catalogo-grid { grid-template-columns: 1fr; padding: 0; }
+    .list-group li { flex-wrap: wrap; gap: 10px; }
+    .tarjeta-dato strong { font-size: 19px; }
+}

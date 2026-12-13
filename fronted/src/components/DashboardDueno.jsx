@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import DuenoLayout from './DuenoLayout';
 import { API_URL } from '../config';
+import AccionesDocumento from './AccionesDocumento';
+import { pdfProductosHabilitados } from '../utils/documentos';
+
+const VACIO = { nombre: '', tipo_tela: '', color_tela: '', descripcion: '', precio_base: '', precio_metro: '', precio_vasta: '' };
 
 export default function DashboardDueno() {
     const [productos, setProductos] = useState([]);
-    const [form, setForm] = useState({ nombre: '', tipo_tela: '', color_tela: '', precio_base: '' });
+    const [form, setForm] = useState(VACIO);
     const [imagenFile, setImagenFile] = useState(null);
     
     // Estado para saber si estamos editando
@@ -35,6 +39,9 @@ export default function DashboardDueno() {
         formData.append('tipo_tela', form.tipo_tela);
         formData.append('color_tela', form.color_tela);
         formData.append('precio_base', form.precio_base);
+        formData.append('descripcion', form.descripcion);
+        if (form.precio_metro !== '') formData.append('precio_metro', form.precio_metro);
+        if (form.precio_vasta !== '') formData.append('precio_vasta', form.precio_vasta);
         if (imagenFile) {
             formData.append('imagen', imagenFile);
         }
@@ -56,7 +63,7 @@ export default function DashboardDueno() {
             
             // Limpiar formulario y estado
             cargarDatos();
-            setForm({ nombre: '', tipo_tela: '', color_tela: '', precio_base: '' });
+            setForm(VACIO);
             setImagenFile(null);
             setEditandoId(null);
             document.getElementById('fileInput').value = null; // Limpiar input file
@@ -72,7 +79,10 @@ export default function DashboardDueno() {
             nombre: producto.nombre,
             tipo_tela: producto.tipo_tela,
             color_tela: producto.color_tela,
-            precio_base: producto.precio_base
+            descripcion: producto.descripcion || '',
+            precio_base: producto.precio_base,
+            precio_metro: producto.precio_metro ?? '',
+            precio_vasta: producto.precio_vasta ?? ''
         });
         setEditandoId(producto.id);
         setImagenFile(null);
@@ -80,7 +90,7 @@ export default function DashboardDueno() {
     };
 
     const cancelarEdicion = () => {
-        setForm({ nombre: '', tipo_tela: '', color_tela: '', precio_base: '' });
+        setForm(VACIO);
         setEditandoId(null);
         setImagenFile(null);
         document.getElementById('fileInput').value = null;
@@ -91,13 +101,9 @@ export default function DashboardDueno() {
         try {
             await axios.delete(`${API_URL}/productos/${id}`, { headers: { Authorization: `Bearer ${token}` } });
             cargarDatos();
-        } catch (err) {
+        } catch {
             alert('Error al cambiar estado');
         }
-    };
-
-    const verPDF = () => {
-        window.open('/reporte/productos', '_blank');
     };
 
     return (
@@ -107,7 +113,7 @@ export default function DashboardDueno() {
                     <h3>{editandoId ? 'Editar Pollera' : 'Agregar Nueva Pollera'}</h3>
                     <form onSubmit={handleSubmit}>
                         <div className="input-group">
-                            <input type="text" name="nombre" placeholder="Nombre" onChange={handleChange} value={form.nombre} required />
+                            <input type="text" name="nombre" placeholder="Nombre" minLength={3} maxLength={100} onChange={handleChange} value={form.nombre} required />
                         </div>
                         <div className="input-group">
                             <input type="text" name="tipo_tela" placeholder="Tipo de tela" onChange={handleChange} value={form.tipo_tela} required />
@@ -116,7 +122,16 @@ export default function DashboardDueno() {
                             <input type="text" name="color_tela" placeholder="Color" onChange={handleChange} value={form.color_tela} required />
                         </div>
                         <div className="input-group">
-                            <input type="number" name="precio_base" placeholder="Precio Base (Bs)" onChange={handleChange} value={form.precio_base} required />
+                            <textarea name="descripcion" placeholder="Descripción del diseño" onChange={handleChange} value={form.descripcion} maxLength={500} rows={3} style={{border: 'none', padding: '10px', flex: 1, outline: 'none', fontSize: '14px', fontFamily: 'inherit', resize: 'vertical'}} />
+                        </div>
+                        <div className="input-group">
+                            <input type="number" name="precio_base" placeholder="Precio Base (Bs)" onChange={handleChange} value={form.precio_base} min="1" step="0.01" required />
+                        </div>
+                        <div className="input-group">
+                            <input type="number" name="precio_metro" placeholder="Precio por metro extra (Bs)" onChange={handleChange} value={form.precio_metro} min="0" step="0.01" />
+                        </div>
+                        <div className="input-group">
+                            <input type="number" name="precio_vasta" placeholder="Precio por bloque de vastas (Bs)" onChange={handleChange} value={form.precio_vasta} min="0" step="0.01" />
                         </div>
                         
                         <div className="input-group" style={{ padding: '10px', background: '#eee', flexDirection: 'column' }}>
@@ -148,9 +163,11 @@ export default function DashboardDueno() {
             <div style={{padding:'20px', maxWidth:'900px', margin:'0 auto'}}>
                 <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px'}}>
                     <h3>Lista de Productos</h3>
-                    <button onClick={verPDF} className="btn btn-green" style={{width: 'auto', padding: '10px 20px'}}>
-                        👁️ Ver PDF (Solo Habilitados)
-                    </button>
+                    <AccionesDocumento
+                        generarDoc={() => pdfProductosHabilitados(productos.filter(p => p.estado), localStorage.getItem('nombre') || '')}
+                        nombreArchivo="productos-habilitados.pdf"
+                        deshabilitado={!productos.some(p => p.estado)}
+                    />
                 </div>
                 
                 <ul className="list-group" style={{marginTop: '15px'}}>

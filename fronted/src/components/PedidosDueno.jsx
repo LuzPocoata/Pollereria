@@ -1,92 +1,131 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useState, useEffect, useCallback } from 'react';
 import DuenoLayout from './DuenoLayout';
-import { API_URL } from '../config';
+import api, { mensajeError } from '../api';
+import { bs, fechaHora, ESTADOS_PEDIDO } from '../utils/formato';
+
+const PERIODOS = [['todos', 'Todos'], ['dia', 'Hoy'], ['semana', 'Esta semana'], ['mes', 'Este mes']];
 
 export default function PedidosDueno() {
     const [pedidos, setPedidos] = useState([]);
-    const token = localStorage.getItem('token');
+    const [periodo, setPeriodo] = useState('todos');
+    const [estado, setEstado] = useState('');
+    const [semana, setSemana] = useState(null);
+    const [limiteNuevo, setLimiteNuevo] = useState('');
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState('');
 
-    const cargarPedidos = () => {
-        axios.get(`${API_URL}/cotizaciones/todos-pedidos`, { 
-            headers: { Authorization: `Bearer ${token}` } 
-        })
-        .then(res => setPedidos(res.data))
-        .catch(err => console.error(err));
-    };
+    const cargar = useCallback(async () => {
+        try {
+            const [lista, resumen] = await Promise.all([
+                api.get('/cotizaciones/todos-pedidos', { params: { periodo, estado: estado || undefined } }),
+                api.get('/cotizaciones/resumen-semanal')
+            ]);
+            setPedidos(lista.data);
+            setSemana(resumen.data);
+            setError('');
+        } catch (err) {
+            setError(mensajeError(err, 'No se pudieron cargar los pedidos'));
+        } finally {
+            setCargando(false);
+        }
+    }, [periodo, estado]);
 
-    useEffect(() => { cargarPedidos(); }, [token]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    useEffect(() => { cargar(); }, [cargar]);
 
     const cambiarEstado = async (id, nuevoEstado) => {
         try {
-            await axios.patch(`${API_URL}/cotizaciones/${id}/estado`, 
-                { estado: nuevoEstado }, 
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
-            // Recargamos los pedidos para ver el cambio reflejado
-            cargarPedidos();
-            alert(`Estado actualizado a: ${nuevoEstado.replace('_', ' ').toUpperCase()}`);
+            await api.patch(`/cotizaciones/${id}/estado`, { estado: nuevoEstado });
+            cargar();
         } catch (err) {
-            alert('Error al actualizar el estado');
+            alert(mensajeError(err, 'Error al actualizar el estado'));
         }
     };
 
+    const guardarLimite = async (e) => {
+        e.preventDefault();
+        try {
+            await api.put('/cotizaciones/limite-semanal', { limite: parseInt(limiteNuevo) });
+            setLimiteNuevo('');
+            cargar();
+        } catch (err) {
+            alert(mensajeError(err, 'No se pudo guardar el límite'));
+        }
+    };
+
+    const porcentaje = semana ? Math.min(100, Math.round((semana.usados / semana.limite) * 100)) : 0;
+
     return (
         <DuenoLayout>
-            <div style={{padding: '40px 20px', maxWidth: '1100px', margin: '0 auto'}}>
-                <h2 style={{textAlign: 'center', marginBottom: '30px'}}>Pedidos de Clientes</h2>
-                
-                {pedidos.length === 0 ? (
-                    <p style={{textAlign: 'center', color: '#666'}}>Aún no hay pedidos registrados.</p>
+            <div className="panel">
+                <h2>Pedidos de Clientes</h2>
+
+                {/* Límite semanal */}
+                {semana && (
+                    <div className="form-panel">
+                        {semana.alcanzado ? (
+                            <div className="aviso peligro">⚠️ <strong>Límite semanal alcanzado:</strong> {semana.usados} de {semana.limite} pedidos. Los clientes no pueden enviar más pedidos hasta la próxima semana o hasta que subas el límite.</div>
+                        ) : semana.restantes <= 3 && (
+                            <div className="aviso alerta">Atención: solo quedan <strong>{semana.restantes}</strong> cupos de pedidos esta semana.</div>
+                        )}
+                        <div style={{display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '15px', alignItems: 'flex-end'}}>
+                            <div style={{flex: '1 1 260px'}}>
+                                <strong>Pedidos de la semana: {semana.usados} / {semana.limite}</strong>
+                                <div style={{height: '12px', background: '#e9ecef', borderRadius: '6px', overflow: 'hidden', marginTop: '8px'}}>
+                                    <div style={{width: `${porcentaje}%`, height: '100%', background: semana.alcanzado ? '#dc3545' : porcentaje >= 80 ? '#ffc107' : '#28a745', transition: 'width .3s'}}></div>
+                                </div>
+                                <small style={{color: '#666'}}>Los pedidos cancelados no ocupan cupo.</small>
+                            </div>
+                            <form onSubmit={guardarLimite} style={{display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap'}}>
+                                <input type="number" min="1" max="500" required value={limiteNuevo} onChange={e => setLimiteNuevo(e.target.value)} placeholder="Nuevo límite" style={{padding: '9px 12px', border: '1px solid #ccc', borderRadius: '4px', width: '130px'}} />
+                                <button type="submit" className="btn btn-blue" style={{width: 'auto', margin: 0, padding: '9px 16px'}}>Cambiar límite</button>
+                            </form>
+                        </div>
+                    </div>
+                )}
+
+                {/* Filtros */}
+                <div className="filtros">
+                    {PERIODOS.map(([valor, texto]) => (
+                        <button key={valor} className={`chip ${periodo === valor ? 'activo' : ''}`} onClick={() => setPeriodo(valor)}>{texto}</button>
+                    ))}
+                    <select value={estado} onChange={e => setEstado(e.target.value)}>
+                        <option value="">Todos los estados</option>
+                        {Object.entries(ESTADOS_PEDIDO).map(([k, v]) => <option key={k} value={k}>{v.texto}</option>)}
+                    </select>
+                    <span style={{color: '#666', fontSize: '14px'}}>{pedidos.length} pedido(s)</span>
+                </div>
+
+                {error && <div className="aviso peligro">{error}</div>}
+
+                {cargando ? <p>Cargando...</p> : pedidos.length === 0 ? (
+                    <p style={{textAlign: 'center', color: '#666'}}>No hay pedidos para este filtro.</p>
                 ) : (
-                    <div style={{overflowX: 'auto'}}>
-                        <table style={{width: '100%', borderCollapse: 'collapse', background: 'white', boxShadow: '0 2px 5px rgba(0,0,0,0.1)'}}>
-                            <thead style={{background: '#0056b3', color: 'white'}}>
-                                <tr>
-                                    <th style={{padding: '12px', border: '1px solid #ddd'}}>ID</th>
-                                    <th style={{padding: '12px', border: '1px solid #ddd'}}>Cliente</th>
-                                    <th style={{padding: '12px', border: '1px solid #ddd'}}>Detalles</th>
-                                    <th style={{padding: '12px', border: '1px solid #ddd'}}>Medidas</th>
-                                    <th style={{padding: '12px', border: '1px solid #ddd'}}>Total (Bs)</th>
-                                    <th style={{padding: '12px', border: '1px solid #ddd'}}>Estado Actual</th>
-                                    <th style={{padding: '12px', border: '1px solid #ddd'}}>Cambiar Estado</th>
-                                </tr>
+                    <div className="tabla-wrap">
+                        <table className="tabla">
+                            <thead>
+                                <tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Pedido</th><th>Medidas</th><th className="num">Total</th><th>Estado</th><th>Cambiar</th></tr>
                             </thead>
                             <tbody>
-                                {pedidos.map(p => (
-                                    <tr key={p.id} style={{borderBottom: '1px solid #eee'}}>
-                                        <td style={{padding: '10px', textAlign: 'center'}}>{p.id}</td>
-                                        <td style={{padding: '10px', fontWeight: 'bold'}}>{p.clienteNombre} <br/><small>{p.clienteEmail}</small></td>
-                                        <td style={{padding: '10px'}}>{p.metros} m | {p.vastas} vastas | {p.cantidad_adornos} adornos</td>
-                                        <td style={{padding: '10px'}}>Alto: {p.alto_falda} cm <br/> Cintura: {p.cintura} cm</td>
-                                        <td style={{padding: '10px', fontWeight: 'bold', color: '#28a745'}}>{p.total}</td>
-                                        
-                                        {/* Etiqueta de Estado Actual */}
-                                        <td style={{padding: '10px', textAlign: 'center'}}>
-                                            <span style={{
-                                                background: p.estado === 'pendiente' ? '#ffc107' : p.estado === 'en_confeccion' ? '#17a2b8' : p.estado === 'terminado' ? '#28a745' : '#dc3545', 
-                                                color: 'white',
-                                                padding: '5px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase'
-                                            }}>
-                                                {p.estado.replace('_', ' ')}
-                                            </span>
-                                        </td>
-
-                                        {/* Selector para cambiar estado */}
-                                        <td style={{padding: '10px', textAlign: 'center'}}>
-                                            <select 
-                                                value={p.estado} 
-                                                onChange={(e) => cambiarEstado(p.id, e.target.value)}
-                                                style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
-                                            >
-                                                <option value="pendiente">Pendiente</option>
-                                                <option value="en_confeccion">En Confección</option>
-                                                <option value="terminado">Terminado</option>
-                                                <option value="cancelado">Cancelado</option>
-                                            </select>
-                                        </td>
-                                    </tr>
-                                ))}
+                                {pedidos.map(p => {
+                                    const e = ESTADOS_PEDIDO[p.estado];
+                                    return (
+                                        <tr key={p.id}>
+                                            <td>{p.id}</td>
+                                            <td>{fechaHora(p.fecha)}</td>
+                                            <td><strong>{p.clienteNombre}</strong><br /><small>{p.clienteCelular || p.clienteEmail}</small></td>
+                                            <td>{p.productoNombre}<br /><small>{p.metros} m | {p.vastas} vastas | {p.cantidad_adornos} adornos</small></td>
+                                            <td>Alto {p.alto_falda} cm<br />Cintura {p.cintura} cm</td>
+                                            <td className="num"><strong style={{color: '#28a745'}}>{bs(p.total)}</strong></td>
+                                            <td><span className="badge" style={{background: e?.color, color: e?.texto_color}}>{e?.texto || p.estado}</span></td>
+                                            <td>
+                                                <select value={p.estado} onChange={ev => cambiarEstado(p.id, ev.target.value)} style={{padding: '6px', borderRadius: '4px', border: '1px solid #ccc'}}>
+                                                    {Object.entries(ESTADOS_PEDIDO).map(([k, v]) => <option key={k} value={k}>{v.texto}</option>)}
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
