@@ -11,7 +11,9 @@ export default function Login() {
     const [captchaImg, setCaptchaImg] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
-    const [bloqueo, setBloqueo] = useState(null);
+    const [bloqueoHasta, setBloqueoHasta] = useState(null); // momento en que termina el bloqueo
+    const [segundos, setSegundos] = useState(0);
+    const [libre, setLibre] = useState(false);              // aviso verde "ya puedes intentar de nuevo"
     const navigate = useNavigate();
 
     // El CAPTCHA lo genera y valida el servidor
@@ -30,9 +32,29 @@ export default function Login() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { generarCaptcha(); }, []);
 
+    // Cuenta regresiva del bloqueo. Al terminar se quitan los avisos y se muestra el verde.
+    useEffect(() => {
+        if (!bloqueoHasta) return;
+        const id = setInterval(() => {
+            const restante = Math.ceil((bloqueoHasta - Date.now()) / 1000);
+            if (restante <= 0) {
+                clearInterval(id);
+                setBloqueoHasta(null);
+                setSegundos(0);
+                setError('');
+                setLibre(true);
+                setTimeout(() => setLibre(false), 10000);
+            } else {
+                setSegundos(restante);
+            }
+        }, 250);
+        return () => clearInterval(id);
+    }, [bloqueoHasta]);
+
     const handleLogin = async (e) => {
         e.preventDefault();
         setError('');
+        setLibre(false);
         try {
             const res = await axios.post(`${API_URL}/usuarios/login`, {
                 identificador, password, captchaEscrito, captchaToken
@@ -47,11 +69,14 @@ export default function Login() {
             else if (res.data.rol === 'programador') navigate('/programador');
             else navigate('/catalogo');
         } catch (err) {
-            if (err.response && err.response.status === 403) {
-                setBloqueo(err.response.data.tiempoRestante || 20);
-                setTimeout(() => setBloqueo(null), (err.response.data.tiempoRestante || 20) * 1000);
+            if (err.response?.status === 403 && err.response.data.tiempoRestante) {
+                // Cuenta bloqueada: se muestra un solo aviso con la cuenta regresiva
+                const espera = err.response.data.tiempoRestante;
+                setSegundos(espera);
+                setBloqueoHasta(Date.now() + espera * 1000);
+            } else {
+                setError(err.response?.data?.mensaje || 'Error de conexión');
             }
-            setError(err.response?.data?.mensaje || 'Error de conexión');
             generarCaptcha();
         }
     };
@@ -65,8 +90,9 @@ export default function Login() {
                 <div className="register-form-box">
                     <h2>Iniciar Sesión</h2>
                     
-                    {error && <div style={{background:'#dc3545', color:'white', padding:'10px', borderRadius:'4px', marginBottom:'20px', fontSize:'0.9rem'}}>{error}</div>}
-                    {bloqueo && <div style={{background:'#ffc107', color:'#333', padding:'10px', borderRadius:'4px', marginBottom:'20px', fontSize:'0.9rem'}}>Cuenta bloqueada. Intenta en {bloqueo} segundos.</div>}
+                    {error && !bloqueoHasta && <div style={{background:'#dc3545', color:'white', padding:'10px', borderRadius:'4px', marginBottom:'20px', fontSize:'0.9rem'}}>{error}</div>}
+                    {bloqueoHasta && <div style={{background:'#ffc107', color:'#333', padding:'10px', borderRadius:'4px', marginBottom:'20px', fontSize:'0.9rem'}}>Demasiados intentos. Cuenta bloqueada. Intenta de nuevo en {segundos} segundos.</div>}
+                    {libre && <div style={{background:'#28a745', color:'white', padding:'10px', borderRadius:'4px', marginBottom:'20px', fontSize:'0.9rem'}}>Ya puedes intentar de nuevo.</div>}
 
                     <form onSubmit={handleLogin}>
                         <div className="register-input-group">
@@ -104,7 +130,7 @@ export default function Login() {
                             <Link to="/recuperar" style={{color: '#ff6b00', textDecoration: 'none'}}>¿Olvidaste tu contraseña?</Link>
                         </div>
 
-                        <button type="submit" disabled={bloqueo !== null} className="register-btn">Ingresar ahora</button>
+                        <button type="submit" disabled={bloqueoHasta !== null} className="register-btn">Ingresar ahora</button>
 
                         <div style={{textAlign: 'center', marginTop: '20px'}}>
                             <p style={{color: '#999', fontSize: '0.85rem', marginBottom: '10px'}}>¿No tienes una cuenta?</p>

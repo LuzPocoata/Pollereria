@@ -59,7 +59,9 @@ export async function construirPDF(opciones) {
         head: [columnas],
         body: filas,
         margin: { top: M.top, right: M.right, bottom: M.bottom, left: M.left },
-        styles: { font: 'times', fontSize: 10, cellPadding: 2, textColor: 0, lineColor: [190, 190, 190], lineWidth: 0.2, valign: 'middle', minCellHeight: imagenes ? 26 : 0 },
+        styles: { font: 'times', fontSize: 10, cellPadding: 2, textColor: 0, lineColor: [190, 190, 190], lineWidth: 0.2, valign: 'middle' },
+        bodyStyles: { minCellHeight: imagenes ? 26 : 0 }, // alto para las fotos solo en las filas, no en el encabezado
+        rowPageBreak: 'avoid', // una fila nunca se parte entre dos hojas
         headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' },
         alternateRowStyles: { fillColor: [244, 247, 252] },
         columnStyles,
@@ -108,9 +110,27 @@ export async function construirPDF(opciones) {
 // ---- Invocaciones: descargar e imprimir ----
 export const descargarPDF = (doc, nombreArchivo) => doc.save(nombreArchivo);
 
-export const imprimirPDF = (doc) => {
-    doc.autoPrint(); // el visor abre el cuadro de impresión al cargar
+// Imprime en la MISMA página: el PDF se carga en un marco oculto y se abre el cuadro de impresión.
+// Si el navegador no permite imprimir así (algunos celulares), se descarga el PDF.
+export const imprimirPDF = (doc, nombreArchivo = 'documento.pdf') => new Promise((resolve) => {
     const url = doc.output('bloburl');
-    const ventana = window.open(url, '_blank');
-    if (!ventana) alert('Tu navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.');
-};
+    const marco = document.createElement('iframe');
+    marco.setAttribute('aria-hidden', 'true');
+    marco.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+
+    const limpiar = () => { marco.remove(); URL.revokeObjectURL(url); };
+
+    marco.onload = () => {
+        try {
+            marco.contentWindow.focus();
+            marco.contentWindow.print();
+        } catch {
+            doc.save(nombreArchivo);
+            alert('Tu navegador no permite imprimir directamente. Se descargó el PDF para que lo imprimas.');
+        }
+        setTimeout(limpiar, 120000); // se retira del documento un rato después
+        resolve();
+    };
+    marco.src = url;
+    document.body.appendChild(marco);
+});

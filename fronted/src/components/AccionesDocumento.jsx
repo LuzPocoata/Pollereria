@@ -22,7 +22,7 @@ export default function AccionesDocumento({ generarDoc, nombreArchivo, excel, de
                 ⬇️ Descargar PDF
             </button>
             <button className="btn btn-blue" style={estilo} disabled={ocupado || deshabilitado}
-                onClick={() => ejecutar(async () => imprimirPDF(await generarDoc()))}>
+                onClick={() => ejecutar(async () => imprimirPDF(await generarDoc(), nombreArchivo))}>
                 🖨️ Imprimir
             </button>
             {excel && (
