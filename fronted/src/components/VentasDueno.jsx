@@ -126,19 +126,19 @@ export default function VentasDueno() {
                 </form>
 
                 <div className="tabla-wrap">
-                    <table className="tabla">
+                    <table className="tabla apilada">
                         <thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th className="num">Cant.</th><th className="num">Total</th><th>Estado</th><th></th></tr></thead>
                         <tbody>
                             {(!datos || datos.ventas.length === 0) && <tr><td colSpan="7" style={{textAlign: 'center', color: '#666'}}>No hay ventas en este periodo.</td></tr>}
                             {datos?.ventas.map(v => (
                                 <tr key={v.id} style={{opacity: v.estado ? 1 : 0.45}}>
-                                    <td>{fechaHora(v.fecha)}</td>
-                                    <td><span className="badge" style={{background: v.tipo === 'a_medida' ? '#0056b3' : '#6f42c1'}}>{v.tipo === 'a_medida' ? 'A medida' : 'Directa'}</span></td>
-                                    <td>{v.descripcion}</td>
-                                    <td className="num">{v.cantidad}</td>
-                                    <td className="num">{num2(v.total)}</td>
-                                    <td>{v.estado ? 'Vigente' : 'Anulada'}</td>
-                                    <td>{v.tipo === 'directa' && <button onClick={() => anular(v)} className={`btn ${v.estado ? 'btn-red' : 'btn-blue'}`} style={{width: 'auto', margin: 0, padding: '5px 12px'}}>{v.estado ? 'Anular' : 'Restaurar'}</button>}</td>
+                                    <td data-label="Fecha">{fechaHora(v.fecha)}</td>
+                                    <td data-label="Tipo"><span className="badge" style={{background: v.tipo === 'a_medida' ? '#0056b3' : '#6f42c1'}}>{v.tipo === 'a_medida' ? 'A medida' : 'Directa'}</span></td>
+                                    <td data-label="Descripción">{v.descripcion}</td>
+                                    <td data-label="Cant." className="num">{v.cantidad}</td>
+                                    <td data-label="Total" className="num">{num2(v.total)}</td>
+                                    <td data-label="Estado">{v.estado ? 'Vigente' : 'Anulada'}</td>
+                                    <td data-label="">{v.tipo === 'directa' && <button onClick={() => anular(v)} className={`btn ${v.estado ? 'btn-red' : 'btn-blue'}`} style={{width: 'auto', margin: 0, padding: '5px 12px'}}>{v.estado ? 'Anular' : 'Restaurar'}</button>}</td>
                                 </tr>
                             ))}
                         </tbody>

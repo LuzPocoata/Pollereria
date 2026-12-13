@@ -102,7 +102,7 @@ export default function PedidosDueno() {
                     <p style={{textAlign: 'center', color: '#666'}}>No hay pedidos para este filtro.</p>
                 ) : (
                     <div className="tabla-wrap">
-                        <table className="tabla">
+                        <table className="tabla apilada">
                             <thead>
                                 <tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Pedido</th><th>Medidas</th><th className="num">Total</th><th>Estado</th><th>Cambiar</th></tr>
                             </thead>
@@ -111,14 +111,14 @@ export default function PedidosDueno() {
                                     const e = ESTADOS_PEDIDO[p.estado];
                                     return (
                                         <tr key={p.id}>
-                                            <td>{p.id}</td>
-                                            <td>{fechaHora(p.fecha)}</td>
-                                            <td><strong>{p.clienteNombre}</strong><br /><small>{p.clienteCelular || p.clienteEmail}</small></td>
-                                            <td>{p.productoNombre}<br /><small>{p.metros} m | {p.vastas} vastas | {p.cantidad_adornos} adornos</small></td>
-                                            <td>Alto {p.alto_falda} cm<br />Cintura {p.cintura} cm</td>
-                                            <td className="num"><strong style={{color: '#28a745'}}>{bs(p.total)}</strong></td>
-                                            <td><span className="badge" style={{background: e?.color, color: e?.texto_color}}>{e?.texto || p.estado}</span></td>
-                                            <td>
+                                            <td data-label="N°">{p.id}</td>
+                                            <td data-label="Fecha">{fechaHora(p.fecha)}</td>
+                                            <td data-label="Cliente"><strong>{p.clienteNombre}</strong><br /><small>{p.clienteCelular || p.clienteEmail}</small></td>
+                                            <td data-label="Pedido">{p.productoNombre}<br /><small>{p.metros} m | {p.vastas} vastas | {p.cantidad_adornos} adornos</small></td>
+                                            <td data-label="Medidas">Alto {p.alto_falda} cm<br />Cintura {p.cintura} cm</td>
+                                            <td data-label="Total" className="num"><strong style={{color: '#28a745'}}>{bs(p.total)}</strong></td>
+                                            <td data-label="Estado"><span className="badge" style={{background: e?.color, color: e?.texto_color}}>{e?.texto || p.estado}</span></td>
+                                            <td data-label="Cambiar">
                                                 <select value={p.estado} onChange={ev => cambiarEstado(p.id, ev.target.value)} style={{padding: '6px', borderRadius: '4px', border: '1px solid #ccc'}}>
                                                     {Object.entries(ESTADOS_PEDIDO).map(([k, v]) => <option key={k} value={k}>{v.texto}</option>)}
                                                 </select>

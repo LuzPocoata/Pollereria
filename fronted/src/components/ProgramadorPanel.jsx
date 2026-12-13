@@ -72,10 +72,10 @@ export default function ProgramadorPanel() {
                             <div className="tarjeta-dato rojo"><small>Errores registrados</small><strong>{errores.length}</strong></div>
                         </div>
                         <div className="tabla-wrap">
-                            <table className="tabla">
+                            <table className="tabla apilada">
                                 <thead><tr><th>Tabla</th><th className="num">Registros</th><th className="num">Tamaño</th></tr></thead>
                                 <tbody>{estado.baseDatos.tablas.map(t => (
-                                    <tr key={t.tabla}><td>{t.tabla}</td><td className="num">{t.registros}</td><td className="num">{mb(t.bytes)}</td></tr>
+                                    <tr key={t.tabla}><td data-label="Tabla">{t.tabla}</td><td data-label="Registros" className="num">{t.registros}</td><td data-label="Tamaño" className="num">{mb(t.bytes)}</td></tr>
                                 ))}</tbody>
                             </table>
                         </div>
@@ -86,12 +86,12 @@ export default function ProgramadorPanel() {
                     <>
                         <div className="filtros"><button className="btn btn-red" style={{width: 'auto', margin: 0, padding: '8px 16px'}} onClick={limpiarErrores} disabled={errores.length === 0}>Limpiar bitácora</button></div>
                         <div className="tabla-wrap">
-                            <table className="tabla">
+                            <table className="tabla apilada">
                                 <thead><tr><th>Fecha</th><th>Método</th><th>Ruta</th><th>HTTP</th><th>Mensaje</th></tr></thead>
                                 <tbody>
                                     {errores.length === 0 && <tr><td colSpan="5" style={{textAlign: 'center', color: '#666'}}>Sin errores registrados 🎉</td></tr>}
                                     {errores.map(e => (
-                                        <tr key={e.id}><td>{fechaHora(e.fecha)}</td><td>{e.metodo}</td><td>{e.ruta}</td><td>{e.estado_http}</td><td style={{maxWidth: '380px', wordBreak: 'break-word'}}>{e.mensaje}</td></tr>
+                                        <tr key={e.id}><td data-label="Fecha">{fechaHora(e.fecha)}</td><td data-label="Método">{e.metodo}</td><td data-label="Ruta">{e.ruta}</td><td data-label="HTTP">{e.estado_http}</td><td data-label="Mensaje" style={{maxWidth: '380px', wordBreak: 'break-word'}}>{e.mensaje}</td></tr>
                                     ))}
                                 </tbody>
                             </table>
@@ -104,16 +104,16 @@ export default function ProgramadorPanel() {
                         <div className="aviso ok">Se crea un respaldo automático cada domingo. Se conservan los últimos 8. También puedes crear uno manual y descargarlo (JSON).</div>
                         <div className="filtros"><button className="btn btn-green" style={{width: 'auto', margin: 0, padding: '10px 20px'}} onClick={crearRespaldo} disabled={ocupado}>{ocupado ? 'Creando...' : '💾 Crear respaldo ahora'}</button></div>
                         <div className="tabla-wrap">
-                            <table className="tabla">
+                            <table className="tabla apilada">
                                 <thead><tr><th>N°</th><th>Fecha</th><th>Tipo</th><th>Contenido</th><th></th></tr></thead>
                                 <tbody>
                                     {respaldos.length === 0 && <tr><td colSpan="5" style={{textAlign: 'center', color: '#666'}}>Aún no hay respaldos.</td></tr>}
                                     {respaldos.map(r => (
                                         <tr key={r.id}>
-                                            <td>{r.id}</td><td>{fechaHora(r.fecha)}</td>
-                                            <td><span className="badge" style={{background: r.tipo === 'automatico' ? '#6f42c1' : '#0056b3'}}>{r.tipo}</span></td>
-                                            <td><small>{Object.entries(r.resumen).map(([k, v]) => `${k}: ${v}`).join(' · ')}</small></td>
-                                            <td><button className="btn btn-blue" style={{width: 'auto', margin: 0, padding: '6px 14px'}} onClick={() => descargar(r)}>⬇️ Descargar</button></td>
+                                            <td data-label="N°">{r.id}</td><td data-label="Fecha">{fechaHora(r.fecha)}</td>
+                                            <td data-label="Tipo"><span className="badge" style={{background: r.tipo === 'automatico' ? '#6f42c1' : '#0056b3'}}>{r.tipo}</span></td>
+                                            <td data-label="Contenido"><small>{Object.entries(r.resumen).map(([k, v]) => `${k}: ${v}`).join(' · ')}</small></td>
+                                            <td data-label=""><button className="btn btn-blue" style={{width: 'auto', margin: 0, padding: '6px 14px'}} onClick={() => descargar(r)}>⬇️ Descargar</button></td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -124,9 +124,9 @@ export default function ProgramadorPanel() {
 
                 {pestana === 'modulos' && estado && (
                     <div className="tabla-wrap">
-                        <table className="tabla">
+                        <table className="tabla apilada">
                             <thead><tr><th>Módulo (dependencia del backend)</th><th>Versión</th></tr></thead>
-                            <tbody>{Object.entries(estado.modulos).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody>
+                            <tbody>{Object.entries(estado.modulos).map(([k, v]) => <tr key={k}><td data-label="Módulo (dependencia del backend)">{k}</td><td data-label="Versión">{v}</td></tr>)}</tbody>
                         </table>
                     </div>
                 )}

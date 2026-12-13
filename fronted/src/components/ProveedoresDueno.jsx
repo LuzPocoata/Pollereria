@@ -72,19 +72,19 @@ export default function ProveedoresDueno() {
                 </form>
 
                 <div className="tabla-wrap">
-                    <table className="tabla">
+                    <table className="tabla apilada">
                         <thead><tr><th>Proveedor</th><th>Contacto</th><th>Telas</th><th className="num">Compra / metro</th><th className="num">Entrega</th><th>Estado</th><th>Acciones</th></tr></thead>
                         <tbody>
                             {proveedores.length === 0 && <tr><td colSpan="7" style={{textAlign: 'center', color: '#666'}}>Aún no hay proveedores registrados.</td></tr>}
                             {proveedores.map(p => (
                                 <tr key={p.id} style={{opacity: p.estado ? 1 : 0.5}}>
-                                    <td><strong>{p.nombre}</strong></td>
-                                    <td>{p.contacto || '-'}<br /><small>{p.telefono}</small></td>
-                                    <td>{p.tipos_tela}</td>
-                                    <td className="num">{bs(p.precio_compra_metro)}</td>
-                                    <td className="num">{p.tiempo_entrega_dias} días</td>
-                                    <td><span className="badge" style={{background: p.estado ? '#28a745' : '#dc3545'}}>{p.estado ? 'Activo' : 'De baja'}</span></td>
-                                    <td style={{whiteSpace: 'nowrap'}}>
+                                    <td data-label="Proveedor"><strong>{p.nombre}</strong></td>
+                                    <td data-label="Contacto">{p.contacto || '-'}<br /><small>{p.telefono}</small></td>
+                                    <td data-label="Telas">{p.tipos_tela}</td>
+                                    <td data-label="Compra / metro" className="num">{bs(p.precio_compra_metro)}</td>
+                                    <td data-label="Entrega" className="num">{p.tiempo_entrega_dias} días</td>
+                                    <td data-label="Estado"><span className="badge" style={{background: p.estado ? '#28a745' : '#dc3545'}}>{p.estado ? 'Activo' : 'De baja'}</span></td>
+                                    <td data-label="Acciones" style={{whiteSpace: 'nowrap'}}>
                                         <button onClick={() => editar(p)} className="btn" style={{width: 'auto', margin: '0 5px 0 0', padding: '6px 12px', background: '#ffc107', color: '#333'}}>Editar</button>
                                         <button onClick={() => cambiarEstado(p)} className={`btn ${p.estado ? 'btn-red' : 'btn-blue'}`} style={{width: 'auto', margin: 0, padding: '6px 12px'}}>{p.estado ? 'Dar de baja' : 'Reactivar'}</button>
                                     </td>

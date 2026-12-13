@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import api from '../api';
 
@@ -13,6 +14,7 @@ const ENLACES = [
 
 export default function DuenoLayout({ children }) {
     const navigate = useNavigate();
+    const [abierto, setAbierto] = useState(false); // menú desplegable en celular
 
     const cerrarSesion = async () => {
         try { await api.post('/usuarios/logout'); }
@@ -24,7 +26,8 @@ export default function DuenoLayout({ children }) {
         <div>
             <nav className="navbar navbar-green">
                 <h2>Panel de Administración</h2>
-                <div className="nav-links">
+                <button className="nav-toggle" aria-label="Abrir menú" aria-expanded={abierto} onClick={() => setAbierto(a => !a)}>{abierto ? '✕' : '☰'}</button>
+                <div className={`nav-links ${abierto ? 'abierto' : ''}`} onClick={() => setAbierto(false)}>
                     {ENLACES.map(([ruta, texto, exacto]) => (
                         <NavLink key={ruta} to={ruta} end={exacto} className={({ isActive }) => (isActive ? 'activo' : '')}>{texto}</NavLink>
                     ))}
