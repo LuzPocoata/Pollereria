@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
 import { API_URL } from '../config';
+import NavbarLiquido from './NavbarLiquido';
 
 export default function ProgramadorLayout({ children }) {
     const navigate = useNavigate();
@@ -11,16 +12,17 @@ export default function ProgramadorLayout({ children }) {
         finally { localStorage.clear(); navigate('/login'); }
     };
 
+    const items = [
+        { clave: 'panel', texto: 'Panel', icono: 'panel', to: '/programador', exacto: true },
+        { clave: 'api', texto: 'API (Scalar)', icono: 'api', href: `${API_URL}/docs` },
+        { clave: 'salir', texto: 'Salir', icono: 'salir', onClick: cerrarSesion }
+    ];
+
+    const nombre = localStorage.getItem('nombre');
+
     return (
         <div>
-            <nav className="navbar" style={{background: '#343a40'}}>
-                <h2>Panel del Programador</h2>
-                <div className="nav-links">
-                    <span style={{fontSize: '14px'}}>{localStorage.getItem('nombre')}</span>
-                    <a href={`${API_URL}/docs`} target="_blank" rel="noreferrer">API (Scalar)</a>
-                    <button onClick={cerrarSesion} className="btn btn-red" style={{width: 'auto', padding: '5px 15px', margin: 0}}>Salir</button>
-                </div>
-            </nav>
+            <NavbarLiquido items={items} tema="oscuro" titulo={nombre ? `Panel del Programador · ${nombre}` : 'Panel del Programador'} />
             <div style={{minHeight: '80vh', backgroundColor: '#f4f4f9'}}>{children}</div>
         </div>
     );

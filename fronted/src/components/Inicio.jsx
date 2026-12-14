@@ -3,6 +3,14 @@ import { Link } from 'react-router-dom';
 import '../index.css';
 import '../inicio.css';
 import Pie from './Pie';
+import NavbarLiquido from './NavbarLiquido';
+
+const ENLACES_PUBLICOS = [
+    { clave: 'inicio', texto: 'Inicio', icono: 'inicio', hash: 'inicio' },
+    { clave: 'modelos', texto: 'Modelos', icono: 'modelos', hash: 'modelos' },
+    { clave: 'historia', texto: 'Historia', icono: 'historia', hash: 'historia' },
+    { clave: 'login', texto: 'Ingresar', icono: 'login', to: '/login' }
+];
 
 // Tarjeta con ligera inclinación 3D al pasar el mouse
 function TarjetaModelo({ img, nombre }) {
@@ -54,16 +62,8 @@ export default function Inicio() {
 
     return (
         <div>
-            {/* Menú de Navegación Público */}
-            <nav className="navbar">
-                <h2>Pollería La Paz</h2>
-                <div style={{display: 'flex', gap: '15px', alignItems: 'center'}}>
-                    <a href="#inicio" style={{color: 'white', textDecoration: 'none', fontWeight: 'bold'}}>Inicio</a>
-                    <a href="#modelos" style={{color: 'white', textDecoration: 'none', fontWeight: 'bold'}}>Modelos</a>
-                    <a href="#historia" style={{color: 'white', textDecoration: 'none', fontWeight: 'bold'}}>Historia</a>
-                    <Link to="/login" className="btn btn-blue" style={{width:'auto', padding:'8px 20px', textDecoration:'none'}}>Iniciar Sesión</Link>
-                </div>
-            </nav>
+            {/* Menú de Navegación Público (navbar líquido) */}
+            <NavbarLiquido items={ENLACES_PUBLICOS} tema="rosa" />
 
             {/* Sección de Entrada / Hero (Mantén tu imagen de fondo aquí) */}
             <div id="inicio" style={{

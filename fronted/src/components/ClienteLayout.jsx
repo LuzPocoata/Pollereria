@@ -1,5 +1,6 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import NavbarLiquido from './NavbarLiquido';
 
 export default function ClienteLayout({ children }) {
     const navigate = useNavigate();
@@ -14,17 +15,16 @@ export default function ClienteLayout({ children }) {
         }
     };
 
+    const items = [
+        { clave: 'catalogo', texto: 'Catálogo', icono: 'catalogo', to: '/catalogo', match: ['/cotizador'] },
+        { clave: 'pedidos', texto: 'Mis Pedidos', icono: 'pedidos', to: '/mis-pedidos' },
+        { clave: 'contacto', texto: 'Contacto', icono: 'contacto', to: '/contacto-dueno' },
+        { clave: 'salir', texto: 'Salir', icono: 'salir', onClick: cerrarSesion }
+    ];
+
     return (
         <div>
-            <nav className="navbar">
-                <h2>Pollería La Paz</h2>
-                <div className="nav-links">
-                    <Link to="/catalogo">Catálogo</Link>
-                    <Link to="/mis-pedidos">Mis Pedidos</Link>
-                    <Link to="/contacto-dueno">Contacto</Link>
-                    <button onClick={cerrarSesion} className="btn btn-red" style={{width:'auto', padding:'5px 15px', margin:0}}>Salir</button>
-                </div>
-            </nav>
+            <NavbarLiquido items={items} tema="rosa" />
             <div style={{minHeight: '80vh'}}>{children}</div>
         </div>
     );

@@ -1,20 +1,9 @@
-import { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import api from '../api';
-
-const ENLACES = [
-    ['/dashboard-dueno', 'Productos', true],
-    ['/dashboard-dueno/pedidos', 'Pedidos'],
-    ['/dashboard-dueno/proveedores', 'Proveedores'],
-    ['/dashboard-dueno/ventas', 'Ventas'],
-    ['/dashboard-dueno/reportes', 'Reportes'],
-    ['/dashboard-dueno/estadisticas', 'Estadísticas'],
-    ['/dashboard-dueno/accesos', 'Accesos']
-];
+import NavbarLiquido from './NavbarLiquido';
 
 export default function DuenoLayout({ children }) {
     const navigate = useNavigate();
-    const [abierto, setAbierto] = useState(false); // menú desplegable en celular
 
     const cerrarSesion = async () => {
         try { await api.post('/usuarios/logout'); }
@@ -22,18 +11,20 @@ export default function DuenoLayout({ children }) {
         finally { localStorage.clear(); navigate('/login'); }
     };
 
+    const items = [
+        { clave: 'productos', texto: 'Productos', icono: 'productos', to: '/dashboard-dueno', exacto: true },
+        { clave: 'pedidos', texto: 'Pedidos', icono: 'pedidos', to: '/dashboard-dueno/pedidos' },
+        { clave: 'proveedores', texto: 'Proveedores', icono: 'proveedores', to: '/dashboard-dueno/proveedores' },
+        { clave: 'ventas', texto: 'Ventas', icono: 'ventas', to: '/dashboard-dueno/ventas' },
+        { clave: 'reportes', texto: 'Reportes', icono: 'reportes', to: '/dashboard-dueno/reportes' },
+        { clave: 'estadisticas', texto: 'Estadísticas', icono: 'estadisticas', to: '/dashboard-dueno/estadisticas' },
+        { clave: 'accesos', texto: 'Accesos', icono: 'accesos', to: '/dashboard-dueno/accesos' },
+        { clave: 'salir', texto: 'Salir', icono: 'salir', onClick: cerrarSesion }
+    ];
+
     return (
         <div>
-            <nav className="navbar navbar-green">
-                <h2>Panel de Administración</h2>
-                <button className="nav-toggle" aria-label="Abrir menú" aria-expanded={abierto} onClick={() => setAbierto(a => !a)}>{abierto ? '✕' : '☰'}</button>
-                <div className={`nav-links ${abierto ? 'abierto' : ''}`} onClick={() => setAbierto(false)}>
-                    {ENLACES.map(([ruta, texto, exacto]) => (
-                        <NavLink key={ruta} to={ruta} end={exacto} className={({ isActive }) => (isActive ? 'activo' : '')}>{texto}</NavLink>
-                    ))}
-                    <button onClick={cerrarSesion} className="btn btn-red" style={{width: 'auto', padding: '5px 15px', margin: 0}}>Salir</button>
-                </div>
-            </nav>
+            <NavbarLiquido items={items} tema="verde" titulo="Panel de Administración" ancho />
             <div style={{minHeight: '80vh', backgroundColor: '#f4f4f9'}}>{children}</div>
         </div>
     );
