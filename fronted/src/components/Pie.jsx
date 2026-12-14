@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../pie.css';
 
-const WSP = 'https://wa.me/59171234567';
+const WSP = 'https://wa.me/59178085139';
 
 // Contenido del pie (en español). Se puede editar libremente.
 const COLUMNAS = [
@@ -38,7 +38,7 @@ const COLUMNAS = [
     ] },
     { titulo: 'Contactos', items: [
         { t: 'WhatsApp', url: WSP },
-        { t: 'Teléfono: +591 71234567', texto: 'Llámanos o escríbenos al +591 71234567 para consultas, medidas y seguimiento de tu pedido.' },
+        { t: 'Teléfono: +591 78085139', texto: 'Llámanos o escríbenos al +591 78085139 para consultas, medidas y seguimiento de tu pedido.' },
         { t: 'Ubicación: La Paz, Bolivia', texto: 'Estamos en la ciudad de La Paz, Bolivia. Coordina tu visita por WhatsApp.' },
         { t: 'Horarios de atención', texto: 'Atendemos de lunes a sábado. Escríbenos por WhatsApp para confirmar el horario.' }
     ] }

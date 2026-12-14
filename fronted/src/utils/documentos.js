@@ -20,7 +20,7 @@ export async function pdfCatalogo(productos, nombreCliente = '') {
         imagenes,
         derecha: [4],
         anchos: { 0: 24, 4: 22 },
-        resumen: [['Contacto', '+591 71234567']]
+        resumen: [['Contacto', '+591 78085139']]
     });
 }
 

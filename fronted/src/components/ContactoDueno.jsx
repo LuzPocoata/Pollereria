@@ -13,7 +13,7 @@ export default function ContactoDueno() {
                     <div style={{display: 'flex', flexWrap: 'wrap', gap: '20px', justifyContent: 'space-around', marginBottom: '30px'}}>
                         <div style={{textAlign: 'center', flex: '1', minWidth: '200px'}}>
                             <h3 style={{fontSize: '18px', color: '#0056b3'}}>📞 Teléfono / WhatsApp</h3>
-                            <p>+591 71234567</p>
+                            <p>+591 78085139</p>
                         </div>
                         <div style={{textAlign: 'center', flex: '1', minWidth: '200px'}}>
                             <h3 style={{fontSize: '18px', color: '#0056b3'}}>✉️ Correo Electrónico</h3>
