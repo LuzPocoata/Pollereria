@@ -140,6 +140,9 @@ export default function Login() {
                         <div style={{textAlign: 'center', marginTop: '20px'}}>
                             <Link to="/" style={{color: '#ccc', textDecoration: 'none', fontSize: '0.85rem'}}>← Volver a la Presentación</Link>
                         </div>
+                        <div style={{textAlign: 'center', marginTop: '12px'}}>
+                            <Link to="/registro-tecnico" style={{color: '#888', textDecoration: 'none', fontSize: '0.75rem'}}>Registro técnico (programador)</Link>
+                        </div>
                     </form>
                 </div>
             </div>

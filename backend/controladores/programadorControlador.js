@@ -9,12 +9,18 @@ import { Configuracion } from '../modelo/configuracionModelo.js';
 import { LogError } from '../modelo/logErrorModelo.js';
 import { Respaldo } from '../modelo/respaldoModelo.js';
 import { seguro } from '../middleware/manejoErrores.js';
+import { registrarActividad } from '../utilidades/bitacora.js';
+import { Bitacora } from '../modelo/bitacoraModelo.js';
+import { Tela } from '../modelo/telaModelo.js';
+import { Op } from 'sequelize';
+import fs from 'fs';
+import path from 'path';
 import pkg from '../package.json' with { type: 'json' };
 
 const TABLAS = [
     ['usuarios', Usuario], ['productos', Producto], ['cotizaciones', Cotizacion], ['ventas', Venta],
     ['proveedores', Proveedor], ['logs_acceso', LogAcceso], ['logs_errores', LogError],
-    ['configuracion', Configuracion], ['respaldos', Respaldo]
+    ['configuracion', Configuracion], ['respaldos', Respaldo], ['telas', Tela], ['bitacora', Bitacora]
 ];
 
 // ---- Estado del sistema y de la base de datos ----
@@ -28,11 +34,13 @@ export const estadoSistema = seguro('Error al obtener el estado del sistema', as
     for (const [nombre, modelo] of TABLAS) {
         tablas.push({ tabla: nombre, registros: await modelo.count(), bytes: bytes[nombre] || 0 });
     }
+    const inicioPing = Date.now();
     const [[version]] = await sequelize.query('select version() as v');
+    const latenciaMs = Date.now() - inicioPing;
 
     res.json({
         servidor: { node: process.version, entorno: process.env.VERCEL ? 'Vercel' : 'Local', hora: new Date().toISOString() },
-        baseDatos: { motor: version.v.split(' on ')[0], tablas },
+        baseDatos: { motor: version.v.split(' on ')[0], latenciaMs, tablas },
         modulos: { ...pkg.dependencies }
     });
 });
@@ -45,6 +53,7 @@ export const listarErrores = seguro('Error al obtener la bitácora de errores', 
 
 export const limpiarErrores = seguro('Error al limpiar la bitácora', async (req, res) => {
     const n = await LogError.destroy({ where: {} });
+    await registrarActividad(req, 'limpiar', 'logs_errores', null, `${n} registros`);
     res.json({ mensaje: `Se eliminaron ${n} registros de error` });
 });
 
@@ -71,6 +80,7 @@ export const crearRespaldoInterno = async (tipo) => {
 
 export const crearRespaldo = seguro('Error al crear el respaldo', async (req, res) => {
     const r = await crearRespaldoInterno('manual');
+    await registrarActividad(req, 'crear', 'respaldos', r.id, 'Respaldo manual');
     res.status(201).json({ mensaje: 'Respaldo creado', id: r.id, fecha: r.fecha, resumen: r.resumen });
 });
 
@@ -94,4 +104,52 @@ export const cronRespaldo = seguro('Error en el respaldo automático', async (re
     }
     const r = await crearRespaldoInterno('automatico');
     res.json({ mensaje: 'Respaldo automático creado', id: r.id });
+});
+
+
+// ---- Bitácora de actividad del sistema ----
+export const listarActividad = seguro('Error al obtener la bitácora de actividad', async (req, res) => {
+    const limite = Math.min(parseInt(req.query.limite) || 200, 500);
+    const where = {};
+    if (req.query.entidad) where.entidad = String(req.query.entidad).slice(0, 30);
+    if (req.query.accion) where.accion = String(req.query.accion).slice(0, 40);
+    const q = String(req.query.buscar || '').trim();
+    if (q) where[Op.or] = [{ usuario: { [Op.iLike]: `%${q}%` } }, { detalle: { [Op.iLike]: `%${q}%` } }];
+    res.json(await Bitacora.findAll({ where, order: [['fecha', 'DESC']], limit: limite }));
+});
+
+// ---- Módulos del sistema: versión instalada vs. última disponible en npm ----
+const versionInstalada = (nombre) => {
+    try {
+        const ruta = path.join(process.cwd(), 'node_modules', nombre, 'package.json');
+        return JSON.parse(fs.readFileSync(ruta, 'utf8')).version;
+    } catch { return null; }
+};
+const partes = (v) => String(v || '').replace(/^[^\d]*/, '').split('.').map(n => parseInt(n) || 0);
+const diferencia = (actual, ultima) => {
+    if (!actual || !ultima) return 'desconocido';
+    const a = partes(actual), u = partes(ultima);
+    if (u[0] > a[0]) return 'mayor';
+    if (u[0] === a[0] && u[1] > a[1]) return 'menor';
+    if (u[0] === a[0] && u[1] === a[1] && u[2] > a[2]) return 'parche';
+    return 'al_dia';
+};
+
+export const listarModulos = seguro('Error al consultar los módulos', async (req, res) => {
+    const lista = await Promise.all(Object.entries(pkg.dependencies).map(async ([nombre, rango]) => {
+        const instalada = versionInstalada(nombre);
+        let ultima = null;
+        try {
+            const r = await fetch(`https://registry.npmjs.org/${nombre.replace('/', '%2F')}/latest`, { signal: AbortSignal.timeout(6000) });
+            if (r.ok) ultima = (await r.json()).version;
+        } catch { /* sin conexión al registro: se muestra "desconocido" */ }
+        return { nombre, rango, instalada: instalada || String(rango).replace(/^[^\d]*/, ''), ultima, estado: diferencia(instalada || rango, ultima) };
+    }));
+    lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    res.json({
+        node: process.version,
+        consultado: new Date().toISOString(),
+        pendientes: lista.filter(m => ['parche', 'menor', 'mayor'].includes(m.estado)).length,
+        modulos: lista
+    });
 });

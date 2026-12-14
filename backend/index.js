@@ -7,6 +7,7 @@ import cotizacionRutas from './rutas/cotizacionRutas.js';
 import proveedorRutas from './rutas/proveedorRutas.js';
 import ventaRutas from './rutas/ventaRutas.js';
 import programadorRutas from './rutas/programadorRutas.js';
+import telaRutas from './rutas/telaRutas.js';
 import { openapi } from './docs/openapi.js';
 import { rutaNoEncontrada, errorGlobal } from './middleware/manejoErrores.js';
 
@@ -37,6 +38,7 @@ app.use('/cotizaciones', cotizacionRutas);
 app.use('/proveedores', proveedorRutas);
 app.use('/ventas', ventaRutas);
 app.use('/programador', programadorRutas);
+app.use('/telas', telaRutas);
 
 app.use(rutaNoEncontrada);
 app.use(errorGlobal);

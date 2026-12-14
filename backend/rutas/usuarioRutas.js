@@ -2,7 +2,7 @@ import express from 'express';
 import { body } from 'express-validator';
 import {
     login, registrar, solicitarRecuperacion, restablecerPassword, logout,
-    generarCaptcha, obtenerLogsAcceso
+    generarCaptcha, obtenerLogsAcceso, registrarTecnico
 } from '../controladores/usuarioControlador.js';
 import { verificarToken, soloDueno } from '../middleware/authMiddleware.js';
 import { validar } from '../middleware/validar.js';
@@ -28,6 +28,16 @@ rutas.post('/registrar', [
     body('password').isLength({ min: 8, max: 100 }).withMessage('La contraseña debe tener al menos 8 caracteres'),
     validar
 ], registrar);
+
+rutas.post('/registrar-tecnico', [
+    body('nombre').trim().isLength({ min: 3, max: 100 }).withMessage('El nombre debe tener entre 3 y 100 caracteres'),
+    body('email').trim().isEmail().withMessage('Correo electrónico inválido').isLength({ max: 100 }),
+    body('celular').optional({ values: 'falsy' }).customSanitizer(v => String(v).replace(/\D/g, '')).matches(/^[67]\d{7}$/).withMessage('Celular inválido: 8 dígitos que empiecen con 6 o 7'),
+    body('password').isLength({ min: 8, max: 100 }).withMessage('La contraseña debe tener al menos 8 caracteres'),
+    body('codigoTecnico').notEmpty().withMessage('Ingresa el código técnico'),
+    body('captchaEscrito').notEmpty().withMessage('Escribe el código de seguridad'),
+    validar
+], registrarTecnico);
 
 rutas.post('/solicitar-recuperacion', [body('email').trim().isEmail().withMessage('Correo electrónico inválido'), validar], solicitarRecuperacion);
 rutas.post('/restablecer-password', [

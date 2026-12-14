@@ -24,7 +24,7 @@ export const openapi = {
         { name: 'Pedidos', description: 'Cotizaciones / pedidos de los clientes' },
         { name: 'Proveedores', description: 'Proveedores de telas (Dueño)' },
         { name: 'Ventas', description: 'Ventas y reportes (Dueño)' },
-        { name: 'Programador', description: 'Estado del sistema, errores y respaldos' }
+        { name: 'Programador', description: 'Estado del sistema, gestión de tablas, usuarios, bitácoras, módulos y respaldos' }
     ],
     components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
     paths: {
@@ -81,6 +81,27 @@ export const openapi = {
             requestBody: cuerpo({ producto_id: s('integer'), cantidad: s('integer'), total: s('number') }, ['producto_id']), responses: { 201: { description: 'Registrada' } } } },
         '/ventas/{id}': { delete: { tags: ['Ventas'], summary: 'Anula / restaura una venta directa', security: seg, parameters: [idParam], responses: ok() } },
 
+
+        '/usuarios/registrar-tecnico': { post: { tags: ['Usuarios'], summary: 'Registro de una cuenta de Programador (requiere código técnico y CAPTCHA)',
+            requestBody: cuerpo({ nombre: s('string'), email: s('string', { format: 'email' }), celular: s('string'), password: s('string', { format: 'password' }), codigoTecnico: s('string'), captchaEscrito: s('string'), captchaToken: s('string') }, ['nombre', 'email', 'password', 'codigoTecnico', 'captchaEscrito', 'captchaToken']),
+            responses: { 201: { description: 'Creada' }, 403: { description: 'Código técnico incorrecto' }, 503: { description: 'Registro técnico no habilitado' } } } },
+        '/telas': { get: { tags: ['Productos'], summary: 'Tipos de tela activos (Dueño y Programador)', security: seg, responses: ok() } },
+        '/programador/actividad': { get: { tags: ['Programador'], summary: 'Bitácora de actividad: quién hizo qué', security: seg,
+            parameters: [{ name: 'entidad', in: 'query', schema: { type: 'string' } }, { name: 'accion', in: 'query', schema: { type: 'string' } }, { name: 'buscar', in: 'query', schema: { type: 'string' } }], responses: ok() } },
+        '/programador/modulos': { get: { tags: ['Programador'], summary: 'Módulos del backend: versión instalada vs. última disponible en npm', security: seg, responses: ok() } },
+        '/programador/tablas/{tabla}': {
+            get: { tags: ['Programador'], summary: 'Lista paginada de una tabla (usuarios, productos, telas, cotizaciones, proveedores, ventas)', security: seg,
+                parameters: [{ name: 'tabla', in: 'path', required: true, schema: { type: 'string', enum: ['usuarios', 'productos', 'telas', 'cotizaciones', 'proveedores', 'ventas'] } }, { name: 'pagina', in: 'query', schema: { type: 'integer' } }, { name: 'buscar', in: 'query', schema: { type: 'string' } }], responses: ok() },
+            post: { tags: ['Programador'], summary: 'Crea un registro (productos, telas, proveedores)', security: seg, parameters: [{ name: 'tabla', in: 'path', required: true, schema: { type: 'string' } }], responses: { 201: { description: 'Creado' } } } },
+        '/programador/tablas/{tabla}/{id}': {
+            patch: { tags: ['Programador'], summary: 'Edita campos permitidos de un registro', security: seg, parameters: [{ name: 'tabla', in: 'path', required: true, schema: { type: 'string' } }, idParam], responses: ok() },
+            delete: { tags: ['Programador'], summary: 'Eliminación lógica: habilita / inhabilita el registro', security: seg, parameters: [{ name: 'tabla', in: 'path', required: true, schema: { type: 'string' } }, idParam], responses: ok() } },
+        '/programador/tablas/{tabla}/exportar': { get: { tags: ['Programador'], summary: 'Exporta la tabla en CSV', security: seg, parameters: [{ name: 'tabla', in: 'path', required: true, schema: { type: 'string' } }], responses: ok() } },
+        '/programador/usuarios': { post: { tags: ['Programador'], summary: 'Crea una cuenta de cualquier rol', security: seg,
+            requestBody: cuerpo({ nombre: s('string'), email: s('string'), celular: s('string'), rol: s('string', { enum: ['cliente', 'dueno', 'programador'] }), password: s('string') }, ['nombre', 'email', 'rol', 'password']), responses: { 201: { description: 'Creado' } } } },
+        '/programador/usuarios/{id}/desbloquear': { post: { tags: ['Programador'], summary: 'Quita el bloqueo por intentos fallidos', security: seg, parameters: [idParam], responses: ok() } },
+        '/programador/usuarios/{id}/password': { post: { tags: ['Programador'], summary: 'Cambia la contraseña de un usuario', security: seg, parameters: [idParam],
+            requestBody: cuerpo({ password: s('string', { format: 'password' }) }, ['password']), responses: ok() } },
         '/programador/estado': { get: { tags: ['Programador'], summary: 'Estado del servidor, tablas y módulos', security: seg, responses: ok() } },
         '/programador/errores': {
             get: { tags: ['Programador'], summary: 'Bitácora de errores del sistema', security: seg, responses: ok() },

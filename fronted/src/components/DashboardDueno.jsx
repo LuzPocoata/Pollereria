@@ -11,6 +11,7 @@ export default function DashboardDueno() {
     const [productos, setProductos] = useState([]);
     const [form, setForm] = useState(VACIO);
     const [imagenFile, setImagenFile] = useState(null);
+    const [telas, setTelas] = useState([]); // tipos de tela que administra el programador
     
     // Estado para saber si estamos editando
     const [editandoId, setEditandoId] = useState(null); 
@@ -24,6 +25,10 @@ export default function DashboardDueno() {
     };
 
     useEffect(() => { cargarDatos(); }, []);
+    useEffect(() => {
+        axios.get(`${API_URL}/telas`, { headers: { Authorization: `Bearer ${token}` } })
+            .then(res => setTelas(res.data)).catch(() => {});
+    }, [token]);
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -116,7 +121,8 @@ export default function DashboardDueno() {
                             <input type="text" name="nombre" placeholder="Nombre" minLength={3} maxLength={100} onChange={handleChange} value={form.nombre} required />
                         </div>
                         <div className="input-group">
-                            <input type="text" name="tipo_tela" placeholder="Tipo de tela" onChange={handleChange} value={form.tipo_tela} required />
+                            <input type="text" name="tipo_tela" placeholder="Tipo de tela (elige o escribe)" list="lista-telas" onChange={handleChange} value={form.tipo_tela} required />
+                            <datalist id="lista-telas">{telas.map(t => <option key={t.id} value={t.nombre} />)}</datalist>
                         </div>
                         <div className="input-group">
                             <input type="text" name="color_tela" placeholder="Color" onChange={handleChange} value={form.color_tela} required />

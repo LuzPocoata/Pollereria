@@ -3,6 +3,7 @@ import { Venta } from '../modelo/ventaModelo.js';
 import { Producto } from '../modelo/productoModelo.js';
 import { Cotizacion } from '../modelo/cotizacionModelo.js';
 import { seguro } from '../middleware/manejoErrores.js';
+import { registrarActividad } from '../utilidades/bitacora.js';
 import { inicioPeriodo } from '../utilidades/periodos.js';
 
 const periodoDe = (q) => (['dia', 'semana', 'mes'].includes(q) ? q : 'todos');
@@ -47,6 +48,7 @@ export const crearVentaDirecta = seguro('Error al registrar la venta', async (re
         tipo: 'directa', producto_id: producto.id, cantidad, total,
         descripcion: `Venta directa - ${producto.nombre}`
     });
+    await registrarActividad(req, 'crear', 'ventas', venta.id, `${venta.descripcion} - Bs ${venta.total}`);
     res.status(201).json(venta);
 });
 
@@ -58,6 +60,7 @@ export const anularVenta = seguro('Error al anular la venta', async (req, res) =
         return res.status(400).json({ mensaje: 'Las ventas a medida se gestionan cambiando el estado del pedido' });
     }
     await venta.update({ estado: !venta.estado });
+    await registrarActividad(req, venta.estado ? 'restaurar' : 'anular', 'ventas', venta.id, venta.descripcion);
     res.json({ mensaje: venta.estado ? 'Venta restaurada' : 'Venta anulada', estado: venta.estado });
 });
 

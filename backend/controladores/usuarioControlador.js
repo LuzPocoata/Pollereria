@@ -7,6 +7,7 @@ import crypto from 'crypto';
 import { Op } from 'sequelize';
 import { SECRET_KEY } from '../middleware/authMiddleware.js';
 import { seguro } from '../middleware/manejoErrores.js';
+import { registrarActividad } from '../utilidades/bitacora.js';
 
 const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim();
 
@@ -113,6 +114,31 @@ export const registrar = seguro('Error en el servidor', async (req, res) => {
         cintura_habitual: cintura_habitual ? Number(cintura_habitual) : null
     });
     res.status(201).json({ mensaje: 'Usuario registrado exitosamente' });
+});
+
+// ---------- REGISTRO TÉCNICO (rol Programador) ----------
+// Requiere el código técnico configurado en Vercel (CODIGO_TECNICO) y el CAPTCHA.
+export const registrarTecnico = seguro('Error en el servidor', async (req, res) => {
+    const esperado = process.env.CODIGO_TECNICO;
+    if (!esperado) return res.status(503).json({ mensaje: 'El registro técnico no está habilitado en este sistema.' });
+
+    const { nombre, password, codigoTecnico, captchaEscrito, captchaToken } = req.body;
+    if (!captchaValido(captchaToken, captchaEscrito)) return res.status(400).json({ mensaje: 'Código de seguridad (captcha) incorrecto o vencido' });
+
+    const a = crypto.createHash('sha256').update(String(codigoTecnico || '')).digest();
+    const b = crypto.createHash('sha256').update(esperado).digest();
+    if (!crypto.timingSafeEqual(a, b)) return res.status(403).json({ mensaje: 'El código técnico no es correcto.' });
+
+    if (fuerzaPassword(password) < 3) return res.status(400).json({ mensaje: 'La contraseña debe ser Fuerte: 8+ caracteres, mayúsculas y minúsculas, un número y un símbolo.' });
+
+    const email = String(req.body.email).trim().toLowerCase();
+    const celular = req.body.celular ? String(req.body.celular).replace(/\D/g, '') : null;
+    if (await Usuario.findOne({ where: { email } })) return res.status(400).json({ mensaje: 'El correo ya está registrado' });
+    if (celular && await Usuario.findOne({ where: { celular } })) return res.status(400).json({ mensaje: 'El celular ya está registrado' });
+
+    const nuevo = await Usuario.create({ nombre: nombre.trim(), email, celular, password: await bcrypt.hash(password, 10), rol: 'programador' });
+    await registrarActividad({ headers: req.headers, ip: req.ip, usuario: { id: nuevo.id, rol: 'programador', nombre: nuevo.nombre } }, 'registro_tecnico', 'usuarios', nuevo.id, email);
+    res.status(201).json({ mensaje: 'Cuenta de programador creada. Ya puedes iniciar sesión.' });
 });
 
 // ---------- RECUPERAR CONTRASEÑA (código de seguridad de 6 dígitos por correo) ----------

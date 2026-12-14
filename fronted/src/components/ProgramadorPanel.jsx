@@ -2,6 +2,10 @@ import { useState, useEffect, useCallback } from 'react';
 import ProgramadorLayout from './ProgramadorLayout';
 import api, { mensajeError } from '../api';
 import { fechaHora } from '../utils/formato';
+import TablasProgramador from './programador/TablasProgramador';
+import UsuariosProgramador from './programador/UsuariosProgramador';
+import ActividadProgramador from './programador/ActividadProgramador';
+import ModulosProgramador from './programador/ModulosProgramador';
 
 const mb = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(2)} MB` : `${(b / 1024).toFixed(1)} KB`);
 
@@ -51,7 +55,7 @@ export default function ProgramadorPanel() {
         catch (err) { setMensaje({ tipo: 'peligro', texto: mensajeError(err) }); }
     };
 
-    const pestanas = [['estado', 'Estado y base de datos'], ['errores', `Bitácora de errores (${errores.length})`], ['respaldos', 'Respaldos'], ['modulos', 'Módulos']];
+    const pestanas = [['estado', 'Estado del sistema'], ['tablas', 'Base de datos'], ['usuarios', 'Usuarios'], ['actividad', 'Actividad'], ['errores', `Errores (${errores.length})`], ['respaldos', 'Respaldos'], ['modulos', 'Módulos']];
 
     return (
         <ProgramadorLayout>
@@ -68,7 +72,7 @@ export default function ProgramadorPanel() {
                         <div className="tarjetas">
                             <div className="tarjeta-dato verde"><small>Servidor</small><strong>{estado.servidor.entorno}</strong></div>
                             <div className="tarjeta-dato"><small>Node.js</small><strong>{estado.servidor.node}</strong></div>
-                            <div className="tarjeta-dato amarillo"><small>Base de datos</small><strong style={{fontSize: '15px'}}>{estado.baseDatos.motor}</strong></div>
+                            <div className="tarjeta-dato amarillo"><small>Base de datos · respuesta {estado.baseDatos.latenciaMs} ms</small><strong style={{fontSize: '15px'}}>{estado.baseDatos.motor}</strong></div>
                             <div className="tarjeta-dato rojo"><small>Errores registrados</small><strong>{errores.length}</strong></div>
                         </div>
                         <div className="tabla-wrap">
@@ -122,14 +126,10 @@ export default function ProgramadorPanel() {
                     </>
                 )}
 
-                {pestana === 'modulos' && estado && (
-                    <div className="tabla-wrap">
-                        <table className="tabla apilada">
-                            <thead><tr><th>Módulo (dependencia del backend)</th><th>Versión</th></tr></thead>
-                            <tbody>{Object.entries(estado.modulos).map(([k, v]) => <tr key={k}><td data-label="Módulo (dependencia del backend)">{k}</td><td data-label="Versión">{v}</td></tr>)}</tbody>
-                        </table>
-                    </div>
-                )}
+                {pestana === 'tablas' && <TablasProgramador />}
+                {pestana === 'usuarios' && <UsuariosProgramador />}
+                {pestana === 'actividad' && <ActividadProgramador />}
+                {pestana === 'modulos' && <ModulosProgramador />}
             </div>
         </ProgramadorLayout>
     );

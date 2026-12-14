@@ -6,6 +6,7 @@ import { Venta } from '../modelo/ventaModelo.js';
 import { Configuracion } from '../modelo/configuracionModelo.js';
 import { sequelize } from '../config/bd.js';
 import { seguro } from '../middleware/manejoErrores.js';
+import { registrarActividad } from '../utilidades/bitacora.js';
 import { inicioPeriodo, limiteSemanal } from '../utilidades/periodos.js';
 
 export const ESTADOS = ['pendiente', 'en_proceso', 'entregado', 'cancelado'];
@@ -53,6 +54,7 @@ export const crearCotizacion = seguro('Error al crear el pedido', async (req, re
         total: calcularTotal(producto, metros, vastas, adornos),
         estado: 'pendiente'
     });
+    await registrarActividad(req, 'crear', 'cotizaciones', cotizacion.id, `Pedido de Bs ${cotizacion.total}`);
     res.status(201).json({ mensaje: 'Pedido enviado', cotizacion });
 });
 
@@ -75,6 +77,7 @@ export const cancelarCotizacion = seguro('Error al cancelar el pedido', async (r
     if (cotizacion.usuario_id !== req.usuario.id) return res.status(403).json({ mensaje: 'No autorizado' });
     if (cotizacion.estado !== 'pendiente') return res.status(400).json({ mensaje: 'Solo se pueden cancelar pedidos pendientes' });
     await cotizacion.update({ estado: 'cancelado' });
+    await registrarActividad(req, 'cancelar', 'cotizaciones', cotizacion.id, `Pedido #${cotizacion.id} cancelado por la clienta`);
     res.json({ mensaje: 'Pedido cancelado', cotizacion });
 });
 
@@ -111,6 +114,7 @@ export const actualizarEstadoCotizacion = seguro('Error al actualizar el estado'
     if (!cotizacion) return res.status(404).json({ mensaje: 'Pedido no encontrado' });
 
     await cotizacion.update({ estado });
+    await registrarActividad(req, 'cambiar_estado', 'cotizaciones', cotizacion.id, `Pedido #${cotizacion.id} → ${estado}`);
 
     const venta = await Venta.findOne({ where: { cotizacion_id: cotizacion.id } });
     if (estado === 'entregado') {
@@ -141,6 +145,7 @@ export const resumenSemanal = seguro('Error al obtener el resumen semanal', asyn
 export const configurarLimite = seguro('Error al guardar el límite', async (req, res) => {
     const limite = parseInt(req.body.limite);
     await Configuracion.upsert({ clave: 'limite_semanal', valor: String(limite) });
+    await registrarActividad(req, 'editar', 'configuracion', null, `Límite semanal = ${limite}`);
     res.json({ mensaje: 'Límite semanal actualizado', limite });
 });
 

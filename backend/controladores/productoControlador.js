@@ -1,5 +1,6 @@
 import { Producto } from '../modelo/productoModelo.js';
 import { seguro } from '../middleware/manejoErrores.js';
+import { registrarActividad } from '../utilidades/bitacora.js';
 
 const archivoADataUrl = (file) => `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
 
@@ -23,6 +24,7 @@ export const insertaProducto = seguro('Error al crear producto', async (req, res
     const datos = soloPermitidos(req.body);
     const imagen_url = req.file ? archivoADataUrl(req.file) : (req.body.imagen_url || null);
     const producto = await Producto.create({ ...datos, imagen_url, estado: true });
+    await registrarActividad(req, 'crear', 'productos', producto.id, datos.nombre);
     res.status(201).json(producto);
 });
 
@@ -33,6 +35,7 @@ export const actualizaProducto = seguro('Error interno al actualizar producto', 
     const datos = soloPermitidos(req.body);
     if (req.file) datos.imagen_url = archivoADataUrl(req.file);
     await producto.update(datos);
+    await registrarActividad(req, 'editar', 'productos', producto.id, Object.keys(datos).join(', '));
 
     const { imagen_url, ...resto } = producto.toJSON(); // no devolvemos la imagen completa
     res.json({ mensaje: 'Producto actualizado', producto: resto });
@@ -43,5 +46,6 @@ export const eliminaProducto = seguro('Error al cambiar estado del producto', as
     const producto = await Producto.findByPk(req.params.id);
     if (!producto) return res.status(404).json({ mensaje: 'Producto no encontrado' });
     await producto.update({ estado: !producto.estado });
+    await registrarActividad(req, producto.estado ? 'habilitar' : 'inhabilitar', 'productos', producto.id, producto.nombre);
     res.json({ mensaje: `Producto ${producto.estado ? 'habilitado' : 'inhabilitado'}`, estado: producto.estado });
 });

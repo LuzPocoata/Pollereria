@@ -15,6 +15,7 @@ import ProveedoresDueno from './components/ProveedoresDueno';
 import VentasDueno from './components/VentasDueno';
 import ReportesDueno from './components/ReportesDueno';
 import ProgramadorPanel from './components/ProgramadorPanel';
+import RegistroTecnico from './components/RegistroTecnico';
 
 // Componente para proteger rutas
 const RutaProtegida = ({ children, rolRequerido }) => {
@@ -39,6 +40,7 @@ function App() {
         <Route path="/" element={<Inicio />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
+        <Route path="/registro-tecnico" element={<RegistroTecnico />} />
         <Route path="/recuperar" element={<Recuperar />} />
 
         {/* Rutas Protegidas para Clientes */}
