@@ -99,15 +99,15 @@ export default function Inicio() {
             <section id="historia" className="ie-seccion ie-historia">
                 <div className="ie-contenedor ie-historia-fila">
                     <div className="ie-retrato ie-reveal">
-                        <img src="/imagenes/ocasional.jpg" alt="Dueña de la Pollería" />
+                        <img src="/imagenes/fundadora-vicky.jpg" alt="Doña Vicky, fundadora de Pollería La Paz" style={{objectPosition: 'center 20%'}} />
                     </div>
                     <div className="ie-reveal">
                         <h2 className="ie-titulo">La Historia de Nuestra Fundadora</h2>
                         <p>
-                            Hace más de 25 años, Doña María, una talentosa artesana paceña, comenzó a tejer sueños en cada vuelta de tela. Inspirada por las tradiciones de su abuela y el vibrante colorido de las fiestas de La Paz, decidió fundar <strong>Pollería La Paz</strong>.
+                            Hace más de 25 años, Doña Vicky, una talentosa artesana paceña, comenzó a tejer sueños en cada vuelta de tela. Inspirada por las tradiciones de su abuela y el vibrante colorido de las fiestas de La Paz, decidió fundar <strong>Pollería La Paz</strong>.
                         </p>
                         <p>
-                            Lo que empezó como un pequeño taller familiar se ha convertido en un referente de la elegancia y la calidad. Doña María supervisa personalmente cada diseño, asegurándose de que cada encaje, cada vasta y cada centímetro de tela cuente una historia de dedicación y amor por nuestras raíces.
+                            Lo que empezó como un pequeño taller familiar se ha convertido en un referente de la elegancia y la calidad. Doña Vicky supervisa personalmente cada diseño, asegurándose de que cada encaje, cada vasta y cada centímetro de tela cuente una historia de dedicación y amor por nuestras raíces.
                         </p>
                     </div>
                 </div>
