@@ -14,7 +14,7 @@ export default function ProgramadorLayout({ children }) {
 
     const items = [
         { clave: 'panel', texto: 'Panel', icono: 'panel', to: '/programador', exacto: true },
-        { clave: 'api', texto: 'API (Scalar)', icono: 'api', href: `${API_URL}/docs` },
+        { clave: 'api', texto: 'API (Swagger)', icono: 'api', href: `${API_URL}/docs` },
         { clave: 'salir', texto: 'Salir', icono: 'salir', onClick: cerrarSesion }
     ];
 
