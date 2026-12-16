@@ -2,18 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Link, useLocation } from 'react-router-dom';
 import '../navbar.css';
 
-/* =====================================================================
-   NAVBAR LÍQUIDO (píldora blanca con muesca + puntito que se desliza)
-   Se usa en: Inicio (público), ClienteLayout, DuenoLayout, ProgramadorLayout
-
-   Cada item acepta UNA de estas formas de destino:
-     { to: '/ruta' }            -> enlace de React Router
-     { hash: 'seccion' }       -> scroll suave a un id de la misma página
-     { href: 'https://...' }   -> enlace externo (nueva pestaña)
-     { onClick: fn }           -> acción (ej. Salir)
-   Más: clave, texto, icono (nombre de ICONOS), match[] y exacto (solo con "to")
-   ===================================================================== */
-
 const ICONOS = {
     inicio: <path d="M3.5 10.5L12 3.5l8.5 7v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9.5z" />,
     modelos: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>,
@@ -41,12 +29,7 @@ function Icono({ nombre, clase }) {
     );
 }
 
-/* ---------- Muesca: dibujo de la píldora y animación de resorte ---------- */
-
-// Recuerda dónde quedó la muesca para que, al cambiar de página (el layout se vuelve a montar),
-// el puntito se deslice desde la pestaña anterior en vez de aparecer de golpe.
 const memoria = { x: null, tema: null };
-
 function trazarPildora(ancho, alto, cx) {
     const r = alto / 2;
     if (cx == null) {
@@ -129,15 +112,11 @@ function useMuesca({ navRef, pathRef, puntoRef, tabsRef, indice, colapsado }) {
             };
             e.raf = requestAnimationFrame(paso);
         };
-
-        // Venimos de otra página con el mismo menú: arrancamos donde quedó la muesca
         if (e.pos == null && memoria.x != null && memoria.tema === nav.dataset.tema && !colapsado && indice >= 0) {
             e.pos = memoria.x;
             dibujar(e.pos);
         }
         mover(false);
-
-        // Si cambia el tamaño de la ventana, recoloca sin animar
         let medida = `${nav.offsetWidth}x${nav.offsetHeight}`;
         const ro = new ResizeObserver(() => {
             const nueva = `${nav.offsetWidth}x${nav.offsetHeight}`;
@@ -152,8 +131,6 @@ function useMuesca({ navRef, pathRef, puntoRef, tabsRef, indice, colapsado }) {
         };
     }, [navRef, pathRef, puntoRef, tabsRef, indice, colapsado]);
 }
-
-/* ---------- Utilidades ---------- */
 
 function useMediaQuery(consulta) {
     return useSyncExternalStore(
@@ -185,8 +162,6 @@ function Destino({ item, className, refFn, onNavegar, irAHash, activo, children,
     return <Link {...comunes} to={item.to} onClick={onNavegar}>{children}</Link>;
 }
 
-/* ---------- Componente principal ---------- */
-
 export default function NavbarLiquido({ items, tema = 'rosa', titulo = '', ancho = false }) {
     const { pathname } = useLocation();
     const navRef = useRef(null);
@@ -195,12 +170,8 @@ export default function NavbarLiquido({ items, tema = 'rosa', titulo = '', ancho
     const tabsRef = useRef([]);
     const bloqueoSpy = useRef(0);
     const [abierto, setAbierto] = useState(false);
-
-    // Muchos enlaces (panel del dueño) en pantallas chicas -> botón ☰ con menú desplegable
     const pantallaChica = useMediaQuery('(max-width: 900px)');
     const colapsado = items.length > 5 && pantallaChica;
-
-    // Enlaces con hash (Inicio público): la pestaña activa sigue al scroll
     const hashes = items.filter((i) => i.hash).map((i) => i.hash).join('|');
     const [hashActivo, setHashActivo] = useState(() => {
         const lista = hashes ? hashes.split('|') : [];
@@ -246,8 +217,6 @@ export default function NavbarLiquido({ items, tema = 'rosa', titulo = '', ancho
     });
 
     useMuesca({ navRef, pathRef, puntoRef, tabsRef, indice, colapsado });
-
-    // Cerrar el menú desplegable al tocar fuera o con Escape
     useEffect(() => {
         if (!abierto) return undefined;
         const fuera = (ev) => { if (navRef.current && !navRef.current.parentElement.contains(ev.target)) setAbierto(false); };
@@ -268,16 +237,12 @@ export default function NavbarLiquido({ items, tema = 'rosa', titulo = '', ancho
 
             <div className={`nv-envoltura ${ancho ? 'nv-ancho' : ''}`}>
                 <nav ref={navRef} data-tema={tema} aria-label="Navegación principal" className={`nv-pill ${colapsado ? 'nv-colapsado' : ''}`}>
-
-                    {/* Capa SVG: píldora blanca con muesca + puntito */}
                     <div className="nv-fondo" aria-hidden="true">
                         <svg className="nv-svg">
                             <path ref={pathRef} d="" fill="#ffffff" />
                             <circle ref={puntoRef} cx="0" cy="6.5" r="6.5" fill="#ffffff" opacity="0" style={{ filter: 'drop-shadow(0 2px 5px rgba(120, 18, 70, 0.18))' }} />
                         </svg>
                     </div>
-
-                    {/* Logo circular: lleva al primer enlace (inicio de cada sección) */}
                     <Destino item={{ ...items[0], texto: 'Vicky Pollerera - Inicio' }} className="nv-logo" onNavegar={cerrar} irAHash={irAHash}>
                         <span className="nv-logo-aro">
                             <span className="nv-logo-orbe">
@@ -288,7 +253,6 @@ export default function NavbarLiquido({ items, tema = 'rosa', titulo = '', ancho
                             </span>
                         </span>
                     </Destino>
-
                     {!colapsado ? (
                         <div className="nv-tabs">
                             {items.map((it, i) => (
@@ -316,8 +280,6 @@ export default function NavbarLiquido({ items, tema = 'rosa', titulo = '', ancho
                         </>
                     )}
                 </nav>
-
-                {/* Menú desplegable (celular, panel del dueño) */}
                 {colapsado && (
                     <div className={`nv-menu ${abierto ? 'abierto' : ''}`}>
                         {items.map((it, i) => (

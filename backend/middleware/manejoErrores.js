@@ -1,6 +1,6 @@
 import { LogError } from '../modelo/logErrorModelo.js';
 
-// Registra un error en la bitácora de errores (visible para el Programador)
+//bitacora de errores
 export const registrarError = async (req, error, estado = 500) => {
     try {
         await LogError.create({
@@ -15,7 +15,7 @@ export const registrarError = async (req, error, estado = 500) => {
     }
 };
 
-// Envuelve un controlador async: cualquier error se registra y responde 500
+// cualquier error se registra y responde 500
 export const seguro = (mensaje, fn) => async (req, res) => {
     try {
         await fn(req, res);
@@ -28,7 +28,7 @@ export const seguro = (mensaje, fn) => async (req, res) => {
 
 export const rutaNoEncontrada = (req, res) => res.status(404).json({ mensaje: 'Ruta no encontrada' });
 
-export const errorGlobal = async (err, req, res, next) => { // eslint-disable-line no-unused-vars
+export const errorGlobal = async (err, req, res, next) => { 
     console.error(err);
     await registrarError(req, err);
     if (res.headersSent) return next(err);

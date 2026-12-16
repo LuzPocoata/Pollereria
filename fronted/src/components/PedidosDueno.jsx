@@ -29,8 +29,6 @@ export default function PedidosDueno() {
             setCargando(false);
         }
     }, [periodo, estado]);
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
 
     const cambiarEstado = async (id, nuevoEstado) => {
@@ -59,8 +57,6 @@ export default function PedidosDueno() {
         <DuenoLayout>
             <div className="panel">
                 <h2>Pedidos de Clientes</h2>
-
-                {/* Límite semanal */}
                 {semana && (
                     <div className="form-panel">
                         {semana.alcanzado ? (
@@ -83,8 +79,6 @@ export default function PedidosDueno() {
                         </div>
                     </div>
                 )}
-
-                {/* Filtros */}
                 <div className="filtros">
                     {PERIODOS.map(([valor, texto]) => (
                         <button key={valor} className={`chip ${periodo === valor ? 'activo' : ''}`} onClick={() => setPeriodo(valor)}>{texto}</button>
@@ -95,9 +89,7 @@ export default function PedidosDueno() {
                     </select>
                     <span style={{color: '#666', fontSize: '14px'}}>{pedidos.length} pedido(s)</span>
                 </div>
-
                 {error && <div className="aviso peligro">{error}</div>}
-
                 {cargando ? <p>Cargando...</p> : pedidos.length === 0 ? (
                     <p style={{textAlign: 'center', color: '#666'}}>No hay pedidos para este filtro.</p>
                 ) : (

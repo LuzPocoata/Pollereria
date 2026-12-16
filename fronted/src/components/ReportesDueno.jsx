@@ -8,7 +8,7 @@ import { exportarExcel } from '../utils/excel';
 
 const PERIODOS = [['todos', 'Todo'], ['dia', 'Hoy'], ['semana', 'Esta semana'], ['mes', 'Este mes']];
 
-// Reportes del dueño: ventas, telas más solicitadas y productos habilitados (PDF y Excel)
+// Reportes del dueño PDF
 export default function ReportesDueno() {
     const [periodo, setPeriodo] = useState('mes');
     const [ventas, setVentas] = useState(null);

@@ -9,7 +9,7 @@ import { validar } from '../middleware/validar.js';
 
 const rutas = express.Router();
 
-// Multer en memoria (Vercel no permite escribir en disco). La imagen se guarda en la BD como data URL.
+// Multer para La imagen se guarda en la BD como data URL.
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 2 * 1024 * 1024 },

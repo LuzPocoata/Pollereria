@@ -13,9 +13,7 @@ import { validar } from '../middleware/validar.js';
 
 const rutas = express.Router();
 
-// Lo invoca Vercel Cron (se protege con CRON_SECRET, no con token de usuario)
 rutas.get('/cron/respaldo', cronRespaldo);
-
 rutas.use(verificarToken, soloProgramador);
 rutas.get('/estado', estadoSistema);
 rutas.get('/errores', listarErrores);

@@ -5,7 +5,6 @@ import { fechaHora } from '../../utils/formato';
 const VACIO = { nombre: '', email: '', celular: '', rol: 'dueno', password: '' };
 const ROLES = { cliente: 'Cliente', dueno: 'Dueño', programador: 'Programador' };
 
-// Administración de cuentas: crear (cualquier rol), cambiar rol, activar/desactivar, desbloquear y cambiar contraseña
 export default function UsuariosProgramador() {
     const [datos, setDatos] = useState(null);
     const [buscar, setBuscar] = useState('');
@@ -20,15 +19,11 @@ export default function UsuariosProgramador() {
             setDatos(res.data);
         } catch (err) { setAviso({ tipo: 'peligro', texto: mensajeError(err, 'No se pudieron cargar los usuarios') }); }
     }, [buscar, pagina]);
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
-
     const accion = async (fn, textoOk) => {
         try { const r = await fn(); setAviso({ tipo: 'ok', texto: textoOk || r?.data?.mensaje || 'Hecho.' }); cargar(); }
         catch (err) { setAviso({ tipo: 'peligro', texto: mensajeError(err) }); }
     };
-
     const crear = async (e) => {
         e.preventDefault();
         await accion(() => api.post('/programador/usuarios', form), 'Cuenta creada.');

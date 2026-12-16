@@ -3,19 +3,15 @@ import { seguro } from '../middleware/manejoErrores.js';
 import { registrarActividad } from '../utilidades/bitacora.js';
 
 const archivoADataUrl = (file) => `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
-
-// Campos que el dueño puede escribir (evita que se modifique id o estado por esta vía)
 const CAMPOS = ['nombre', 'tipo_tela', 'color_tela', 'descripcion', 'precio_base', 'precio_metro', 'precio_vasta'];
 const soloPermitidos = (body) => Object.fromEntries(
     CAMPOS.filter(c => body[c] !== undefined && body[c] !== '').map(c => [c, body[c]])
 );
 
-// Catálogo público: solo productos habilitados
 export const obtProductos = seguro('Error al obtener productos', async (req, res) => {
     res.json(await Producto.findAll({ where: { estado: true }, order: [['id', 'ASC']] }));
 });
 
-// Dueño: todos (habilitados e inhabilitados)
 export const obtTodosProductos = seguro('Error al obtener productos', async (req, res) => {
     res.json(await Producto.findAll({ order: [['id', 'ASC']] }));
 });
@@ -37,11 +33,11 @@ export const actualizaProducto = seguro('Error interno al actualizar producto', 
     await producto.update(datos);
     await registrarActividad(req, 'editar', 'productos', producto.id, Object.keys(datos).join(', '));
 
-    const { imagen_url, ...resto } = producto.toJSON(); // no devolvemos la imagen completa
+    const { imagen_url, ...resto } = producto.toJSON(); 
     res.json({ mensaje: 'Producto actualizado', producto: resto });
 });
 
-// Eliminación LÓGICA: habilita / inhabilita (el registro nunca se borra)
+// Eliminacion LOGICA: habilita o inhabilita (el registro nunca se borra)
 export const eliminaProducto = seguro('Error al cambiar estado del producto', async (req, res) => {
     const producto = await Producto.findByPk(req.params.id);
     if (!producto) return res.status(404).json({ mensaje: 'Producto no encontrado' });

@@ -20,13 +20,9 @@ export default function ContactoDueno() {
                             <p>ventas@pollereria.com</p>
                         </div>
                     </div>
-
-                    {/* Sección de Ubicación */}
                     <div style={{textAlign: 'center', marginTop: '20px'}}>
                         <h3 style={{fontSize: '18px', color: '#0056b3'}}>📍 Nuestra Ubicación</h3>
                         <p style={{marginBottom: '15px'}}>Av. 16 de Julio (El Prado), La Paz - Bolivia</p>
-                        
-                        {/* Mapa integrado de Google Maps */}
                         <div style={{width: '100%', height: '300px', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 4px 8px rgba(0,0,0,0.1)'}}>
                             <iframe 
                                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3825.596214783532!2d-68.1625186!3d-16.5007103!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x915edf4b92a38e5d%3A0xc6fbb71a8f8c8f7b!2sAv.%2016%20de%20Julio%2C%20La%20Paz!5e0!3m2!1ses-419!2sbo!4v1700000000000!5m2!1ses-419!2sbo" 

@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import { descargarPDF, imprimirPDF } from '../utils/pdf';
 
-// Botones "Descargar PDF" e "Imprimir" (y "Excel" opcional).
-// generarDoc: async () => jsPDF   |   excel: async () => void (opcional)
 export default function AccionesDocumento({ generarDoc, nombreArchivo, excel, deshabilitado = false }) {
     const [ocupado, setOcupado] = useState(false);
-
     const ejecutar = async (accion) => {
         if (ocupado) return;
         setOcupado(true);

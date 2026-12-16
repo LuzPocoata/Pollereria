@@ -1,6 +1,5 @@
 import { validationResult } from 'express-validator';
 
-// Corta la petición con 400 si alguna validación (express-validator) falló
 export const validar = (req, res, next) => {
     const errores = validationResult(req);
     if (!errores.isEmpty()) {

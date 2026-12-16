@@ -48,8 +48,6 @@ rutas.post('/restablecer-password', [
 ], restablecerPassword);
 
 rutas.post('/logout', verificarToken, logout);
-
-// Req. 13: log de acceso, visible solo para el Dueño
 rutas.get('/logs', verificarToken, soloDueno, obtenerLogsAcceso);
 
 export default rutas;

@@ -22,7 +22,6 @@ export default function VentasDueno() {
             .catch(err => setError(mensajeError(err, 'No se pudieron cargar las ventas')));
     }, [periodo]);
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
     useEffect(() => { api.get('/productos/todos').then(res => setProductos(res.data.filter(p => p.estado))).catch(() => {}); }, []);
 

@@ -1,4 +1,4 @@
-// Documentación OpenAPI 3 de la API. Se muestra con Scalar en /docs
+// API se muestra con Scalar en /docs
 const seg = [{ bearerAuth: [] }];
 const ok = (descripcion = 'OK') => ({ 200: { description: descripcion } });
 const idParam = { name: 'id', in: 'path', required: true, schema: { type: 'integer' } };

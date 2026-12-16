@@ -11,19 +11,14 @@ export default function DashboardDueno() {
     const [productos, setProductos] = useState([]);
     const [form, setForm] = useState(VACIO);
     const [imagenFile, setImagenFile] = useState(null);
-    const [telas, setTelas] = useState([]); // tipos de tela que administra el programador
-    
-    // Estado para saber si estamos editando
+    const [telas, setTelas] = useState([]);
     const [editandoId, setEditandoId] = useState(null); 
-    
     const token = localStorage.getItem('token');
-
     const cargarDatos = () => {
         axios.get(`${API_URL}/productos/todos`, { headers: { Authorization: `Bearer ${token}` } })
             .then(res => setProductos(res.data))
             .catch(err => console.error(err));
     };
-
     useEffect(() => { cargarDatos(); }, []);
     useEffect(() => {
         axios.get(`${API_URL}/telas`, { headers: { Authorization: `Bearer ${token}` } })
@@ -53,32 +48,27 @@ export default function DashboardDueno() {
 
         try {
             if (editandoId) {
-                // Si estamos editando, usamos PATCH
                 await axios.patch(`${API_URL}/productos/${editandoId}`, formData, { 
                     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' } 
                 });
                 alert('Producto actualizado exitosamente');
             } else {
-                // Si no, creamos un nuevo producto
                 await axios.post(`${API_URL}/productos`, formData, { 
                     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' } 
                 });
                 alert('Producto agregado exitosamente');
             }
             
-            // Limpiar formulario y estado
             cargarDatos();
             setForm(VACIO);
             setImagenFile(null);
             setEditandoId(null);
-            document.getElementById('fileInput').value = null; // Limpiar input file
+            document.getElementById('fileInput').value = null; 
 
         } catch (err) {
             alert(err.response?.data?.mensaje || 'Error en la operación');
         }
     };
-
-    // Función para preparar el formulario y entrar en modo edición
     const handleEditarClick = (producto) => {
         setForm({
             nombre: producto.nombre,
@@ -190,8 +180,6 @@ export default function DashboardDueno() {
                                     {p.estado ? 'ACTIVO' : 'INHABILITADO'}
                                 </span>
                             </div>
-                            
-                            {/* BOTONES DE ACCIÓN */}
                             <div style={{display: 'flex', gap: '5px'}}>
                                 <button 
                                     onClick={() => handleEditarClick(p)} 

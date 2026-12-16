@@ -1,4 +1,3 @@
-// Exporta tablas a Excel (.xlsx). La librería se carga solo al exportar.
 export async function exportarExcel(nombreArchivo, nombreHoja, columnas, filas) {
     const XLSX = await import('xlsx');
     const hoja = XLSX.utils.aoa_to_sheet([columnas, ...filas]);

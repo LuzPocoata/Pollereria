@@ -5,8 +5,6 @@ import ClienteLayout from './ClienteLayout';
 export default function Carrito() {
     const { carrito, eliminarDelCarrito, vaciarCarrito } = useCarrito();
     const navigate = useNavigate();
-
-    // Calculamos el total sumando el precio de cada cotización en el carrito
     const totalGeneral = carrito.reduce((acc, item) => acc + item.precio, 0);
 
     return (

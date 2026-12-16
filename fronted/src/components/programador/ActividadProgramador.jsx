@@ -4,7 +4,7 @@ import { fechaHora } from '../../utils/formato';
 
 const ENTIDADES = ['productos', 'telas', 'cotizaciones', 'usuarios', 'proveedores', 'ventas', 'configuracion', 'respaldos', 'logs_errores'];
 
-// Bitácora de actividad del sistema: quién hizo qué y cuándo
+// Bitacora
 export default function ActividadProgramador() {
     const [filas, setFilas] = useState(null);
     const [entidad, setEntidad] = useState('');
@@ -17,8 +17,6 @@ export default function ActividadProgramador() {
             setFilas(res.data); setError('');
         } catch (err) { setError(mensajeError(err, 'No se pudo cargar la bitácora')); }
     }, [entidad, buscar]);
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
 
     return (

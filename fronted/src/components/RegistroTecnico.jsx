@@ -3,7 +3,6 @@ import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { API_URL } from '../config';
 
-// Registro de una cuenta técnica (rol Programador). Requiere el código técnico del sistema y el CAPTCHA.
 export default function RegistroTecnico() {
     const navigate = useNavigate();
     const [form, setForm] = useState({ nombre: '', email: '', celular: '', password: '', codigoTecnico: '' });
@@ -23,9 +22,7 @@ export default function RegistroTecnico() {
             setCaptchaEscrito('');
         } catch { setCaptchaImg(''); }
     };
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargarCaptcha(); }, []);
-
     const p = form.password;
     const reqs = { length: p.length >= 8, upperLower: /[A-Z]/.test(p) && /[a-z]/.test(p), numberSymbol: /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p) };
     const cumplidos = Object.values(reqs).filter(Boolean).length;

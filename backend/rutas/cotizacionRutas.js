@@ -10,7 +10,7 @@ import { validar } from '../middleware/validar.js';
 
 const rutas = express.Router();
 
-// --- Cliente ---
+// Cliente
 rutas.post('/', verificarToken, soloCliente, [
     body('producto_id').isInt({ min: 1 }).withMessage('Producto inválido'),
     body('metros').isInt({ min: 6, max: 9 }).withMessage('Los metros deben estar entre 6 y 9'),
@@ -22,8 +22,7 @@ rutas.post('/', verificarToken, soloCliente, [
 ], crearCotizacion);
 rutas.get('/mis-pedidos', verificarToken, soloCliente, obtCotizacionesPorUsuario);
 rutas.patch('/:id/cancelar', verificarToken, soloCliente, [param('id').isInt(), validar], cancelarCotizacion);
-
-// --- Dueño ---
+// Dueño 
 rutas.get('/todos-pedidos', verificarToken, soloDueno, [
     query('periodo').optional().isIn(['dia', 'semana', 'mes', 'todos']).withMessage('Periodo inválido'), validar
 ], obtTodasCotizacionesDueno);

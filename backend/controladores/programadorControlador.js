@@ -23,13 +23,11 @@ const TABLAS = [
     ['configuracion', Configuracion], ['respaldos', Respaldo], ['telas', Tela], ['bitacora', Bitacora]
 ];
 
-// ---- Estado del sistema y de la base de datos ----
 export const estadoSistema = seguro('Error al obtener el estado del sistema', async (req, res) => {
     const [tamanos] = await sequelize.query(
         `select relname as tabla, pg_total_relation_size(relid) as bytes from pg_stat_user_tables where schemaname = 'public'`
     );
     const bytes = Object.fromEntries(tamanos.map(t => [t.tabla, Number(t.bytes)]));
-
     const tablas = [];
     for (const [nombre, modelo] of TABLAS) {
         tablas.push({ tabla: nombre, registros: await modelo.count(), bytes: bytes[nombre] || 0 });
@@ -37,7 +35,6 @@ export const estadoSistema = seguro('Error al obtener el estado del sistema', as
     const inicioPing = Date.now();
     const [[version]] = await sequelize.query('select version() as v');
     const latenciaMs = Date.now() - inicioPing;
-
     res.json({
         servidor: { node: process.version, entorno: process.env.VERCEL ? 'Vercel' : 'Local', hora: new Date().toISOString() },
         baseDatos: { motor: version.v.split(' on ')[0], latenciaMs, tablas },
@@ -45,7 +42,6 @@ export const estadoSistema = seguro('Error al obtener el estado del sistema', as
     });
 });
 
-// ---- Bitácora de errores ----
 export const listarErrores = seguro('Error al obtener la bitácora de errores', async (req, res) => {
     const limite = Math.min(parseInt(req.query.limite) || 100, 500);
     res.json(await LogError.findAll({ order: [['fecha', 'DESC']], limit: limite }));
@@ -57,22 +53,18 @@ export const limpiarErrores = seguro('Error al limpiar la bitácora', async (req
     res.json({ mensaje: `Se eliminaron ${n} registros de error` });
 });
 
-// ---- Respaldos ----
 const MAX_RESPALDOS = 8;
-
 export const crearRespaldoInterno = async (tipo) => {
     const contenido = {};
     const resumen = {};
     for (const [nombre, modelo] of TABLAS) {
-        if (nombre === 'respaldos') continue; // un respaldo no contiene otros respaldos
+        if (nombre === 'respaldos') continue; 
         let filas = await modelo.findAll({ raw: true });
         if (nombre === 'usuarios') filas = filas.map(({ reset_token, reset_token_expira, ...u }) => u);
         contenido[nombre] = filas;
         resumen[nombre] = filas.length;
     }
     const respaldo = await Respaldo.create({ tipo, resumen, contenido });
-
-    // Conservar solo los últimos respaldos
     const viejos = await Respaldo.findAll({ attributes: ['id'], order: [['fecha', 'DESC']], offset: MAX_RESPALDOS, raw: true });
     if (viejos.length) await Respaldo.destroy({ where: { id: viejos.map(v => v.id) } });
     return respaldo;
@@ -96,7 +88,6 @@ export const descargarRespaldo = seguro('Error al descargar el respaldo', async 
     res.send(JSON.stringify({ fecha: r.fecha, tipo: r.tipo, resumen: r.resumen, datos: r.contenido }));
 });
 
-// ---- Respaldo automático (Vercel Cron, semanal) ----
 export const cronRespaldo = seguro('Error en el respaldo automático', async (req, res) => {
     const secreto = process.env.CRON_SECRET;
     if (!secreto || req.headers.authorization !== `Bearer ${secreto}`) {
@@ -106,8 +97,6 @@ export const cronRespaldo = seguro('Error en el respaldo automático', async (re
     res.json({ mensaje: 'Respaldo automático creado', id: r.id });
 });
 
-
-// ---- Bitácora de actividad del sistema ----
 export const listarActividad = seguro('Error al obtener la bitácora de actividad', async (req, res) => {
     const limite = Math.min(parseInt(req.query.limite) || 200, 500);
     const where = {};
@@ -118,7 +107,6 @@ export const listarActividad = seguro('Error al obtener la bitácora de activida
     res.json(await Bitacora.findAll({ where, order: [['fecha', 'DESC']], limit: limite }));
 });
 
-// ---- Módulos del sistema: versión instalada vs. última disponible en npm ----
 const versionInstalada = (nombre) => {
     try {
         const ruta = path.join(process.cwd(), 'node_modules', nombre, 'package.json');

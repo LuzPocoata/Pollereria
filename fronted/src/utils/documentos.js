@@ -4,7 +4,7 @@ import { fechaLarga, num2, bs } from './formato';
 const PERIODOS = { dia: 'Hoy', semana: 'Esta semana', mes: 'Este mes', todos: 'Todo el historial' };
 export const nombrePeriodo = (p) => PERIODOS[p] || PERIODOS.todos;
 
-// Catálogo para la clienta: con foto, nombre, tela, color y precio
+// Catalogo
 export async function pdfCatalogo(productos, nombreCliente = '') {
     const imagenes = await Promise.all(productos.map(p => cargarImagen(p.imagen_url)));
     return construirPDF({
@@ -24,7 +24,7 @@ export async function pdfCatalogo(productos, nombreCliente = '') {
     });
 }
 
-// Reporte del dueño: productos habilitados
+// Reportes
 export async function pdfProductosHabilitados(productos, nombreDueno = '') {
     return construirPDF({
         titulo: 'Reporte de Productos Habilitados',
@@ -38,7 +38,6 @@ export async function pdfProductosHabilitados(productos, nombreDueno = '') {
     });
 }
 
-// Reporte de ventas por periodo
 export async function pdfVentas({ ventas, resumen, periodo }, nombreDueno = '') {
     const validas = ventas.filter(v => v.estado);
     return construirPDF({
@@ -62,7 +61,6 @@ export async function pdfVentas({ ventas, resumen, periodo }, nombreDueno = '') 
     });
 }
 
-// Reporte de telas más solicitadas
 export async function pdfTelas({ telas, periodo }, nombreDueno = '') {
     return construirPDF({
         titulo: 'Telas más solicitadas',

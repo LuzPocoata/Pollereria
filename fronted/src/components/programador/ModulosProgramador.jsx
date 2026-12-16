@@ -10,7 +10,6 @@ const ESTADO = {
     desconocido: { texto: 'Sin datos', color: '#6c757d' }
 };
 
-// Módulos del sistema: versión instalada frente a la última publicada en npm
 export default function ModulosProgramador() {
     const [datos, setDatos] = useState(null);
     const [error, setError] = useState('');
@@ -22,8 +21,6 @@ export default function ModulosProgramador() {
         catch (err) { setError(mensajeError(err, 'No se pudo consultar los módulos')); }
         finally { setCargando(false); }
     }, []);
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
 
     return (

@@ -14,13 +14,12 @@ const mostrar = (v) => {
     return String(v);
 };
 
-// Gestión de tablas: listar, buscar, crear, editar e inhabilitar (eliminación lógica) y exportar a CSV
 export default function TablasProgramador() {
     const [tabla, setTabla] = useState('productos');
     const [datos, setDatos] = useState(null);
     const [buscar, setBuscar] = useState('');
     const [pagina, setPagina] = useState(1);
-    const [form, setForm] = useState(null);       // null = cerrado | { id|null, valores }
+    const [form, setForm] = useState(null);  
     const [aviso, setAviso] = useState({ tipo: '', texto: '' });
 
     const cargar = useCallback(async () => {
@@ -31,8 +30,6 @@ export default function TablasProgramador() {
             setAviso({ tipo: 'peligro', texto: mensajeError(err, 'No se pudo cargar la tabla') });
         }
     }, [tabla, buscar, pagina]);
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
 
     const cambiarTabla = (t) => { setTabla(t); setPagina(1); setBuscar(''); setForm(null); setAviso({ tipo: '', texto: '' }); setDatos(null); };
@@ -48,7 +45,7 @@ export default function TablasProgramador() {
         e.preventDefault();
         const cuerpo = {};
         datos.campos.forEach(c => {
-            if (form.id === null && c.tipo === 'bool') return; // al crear, el estado queda activo
+            if (form.id === null && c.tipo === 'bool') return; 
             cuerpo[c.campo] = form.valores[c.campo];
         });
         try {

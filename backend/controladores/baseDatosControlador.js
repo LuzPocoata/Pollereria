@@ -10,8 +10,6 @@ import { seguro } from '../middleware/manejoErrores.js';
 import { registrarActividad } from '../utilidades/bitacora.js';
 import { fuerzaPassword } from './usuarioControlador.js';
 
-// ---------- Definición de las tablas que el Programador puede gestionar ----------
-// t: str | email | cel | int | num | bool | enum
 const ESTADOS_PEDIDO = ['pendiente', 'en_proceso', 'entregado', 'cancelado'];
 
 export const TABLAS = {
@@ -77,7 +75,7 @@ export const TABLAS = {
     }
 };
 
-// ---------- Validación genérica de campos ----------
+// ---------- Validacion de campos ----------
 export const validarCampos = (cfg, body, crear) => {
     const datos = {};
     const faltantes = (crear ? cfg.requeridos || [] : []).filter(c => body[c] === undefined || body[c] === '' || body[c] === null);
@@ -131,7 +129,6 @@ const obtenerTabla = (req, res) => {
     return cfg;
 };
 
-// ¿Quedaría al menos un programador activo si se aplica este cambio? (evita quedarse sin acceso)
 const protegerProgramador = async (req, usuario, cambios) => {
     if (usuario.rol !== 'programador') return null;
     const pierde = (cambios.rol !== undefined && cambios.rol !== 'programador') || cambios.estado === false;
@@ -204,7 +201,7 @@ export const editarRegistro = seguro('Error al editar el registro', async (req, 
     res.json({ mensaje: 'Registro actualizado' });
 });
 
-// ---------- Inhabilitar / habilitar (eliminación lógica) ----------
+// ---------- Inhabilitar o habilitar (eliminación logica) ----------
 export const alternarEstado = seguro('Error al cambiar el estado', async (req, res) => {
     const cfg = obtenerTabla(req, res); if (!cfg) return;
     if (!cfg.toggle) return res.status(400).json({ mensaje: 'Esta tabla no se inhabilita; edita el estado del registro' });
@@ -220,7 +217,6 @@ export const alternarEstado = seguro('Error al cambiar el estado', async (req, r
     res.json({ mensaje: nuevo ? 'Registro habilitado' : 'Registro inhabilitado', estado: nuevo });
 });
 
-// ---------- Exportar a CSV ----------
 export const exportarTabla = seguro('Error al exportar la tabla', async (req, res) => {
     const cfg = obtenerTabla(req, res); if (!cfg) return;
     const filas = await cfg.modelo.findAll({ attributes: cfg.columnas.map(c => c[0]), order: [['id', 'ASC']], raw: true });
@@ -236,7 +232,6 @@ export const exportarTabla = seguro('Error al exportar la tabla', async (req, re
     res.send('\ufeff' + csv);
 });
 
-// ---------- Usuarios: crear cuentas de cualquier rol, desbloquear y cambiar contraseña ----------
 export const crearUsuario = seguro('Error al crear el usuario', async (req, res) => {
     const { nombre, rol, password } = req.body;
     const email = String(req.body.email).trim().toLowerCase();

@@ -1,12 +1,7 @@
-// Generación de PDF reales (descargar / imprimir) con jsPDF + autoTable.
-// Se cargan bajo demanda para no hacer pesado el sitio.
-
+// Generacion de PDF (descargar / imprimir)
 const AZUL = [0, 86, 179];
 const VERDE = [40, 167, 69];
-// Márgenes de la hoja A4 en mm (superior, derecho, inferior, izquierdo)
 const M = { top: 40, right: 25, bottom: 25, left: 40 };
-
-// Convierte una imagen (ruta o data URL) en JPEG pequeño para insertarla en el PDF
 export const cargarImagen = (url) => new Promise((resolve) => {
     if (!url) return resolve(null);
     const img = new Image();
@@ -24,12 +19,6 @@ export const cargarImagen = (url) => new Promise((resolve) => {
     img.src = url;
 });
 
-/**
- * Construye el documento.
- * opciones: { titulo, subtitulo, meta: ['línea', ...], columnas: [...], filas: [[...]],
- *             derecha: [índices de columnas numéricas], anchos: {indice: mm},
- *             imagenes: [imagen|null por fila] (se dibujan en la columna 0), resumen: [['Etiqueta','Valor']] }
- */
 export async function construirPDF(opciones) {
     const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
     const { titulo, subtitulo, meta = [], columnas, filas, derecha = [], anchos = {}, imagenes = null, resumen = [] } = opciones;
@@ -37,8 +26,6 @@ export async function construirPDF(opciones) {
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const ancho = doc.internal.pageSize.getWidth();
     const alto = doc.internal.pageSize.getHeight();
-
-    // Título y datos (solo primera página)
     let y = M.top;
     doc.setTextColor(...AZUL).setFont('times', 'bold').setFontSize(18).text(titulo, M.left, y);
     y += 7;
@@ -60,8 +47,8 @@ export async function construirPDF(opciones) {
         body: filas,
         margin: { top: M.top, right: M.right, bottom: M.bottom, left: M.left },
         styles: { font: 'times', fontSize: 10, cellPadding: 2, textColor: 0, lineColor: [190, 190, 190], lineWidth: 0.2, valign: 'middle' },
-        bodyStyles: { minCellHeight: imagenes ? 26 : 0 }, // alto para las fotos solo en las filas, no en el encabezado
-        rowPageBreak: 'avoid', // una fila nunca se parte entre dos hojas
+        bodyStyles: { minCellHeight: imagenes ? 26 : 0 }, 
+        rowPageBreak: 'avoid',
         headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' },
         alternateRowStyles: { fillColor: [244, 247, 252] },
         columnStyles,
@@ -75,8 +62,6 @@ export async function construirPDF(opciones) {
             doc.addImage(img.data, 'JPEG', d.cell.x + (d.cell.width - w) / 2, d.cell.y + (d.cell.height - h) / 2, w, h);
         }
     });
-
-    // Resumen al final de la tabla
     if (resumen.length) {
         let yy = doc.lastAutoTable.finalY + 8;
         if (yy > alto - M.bottom - resumen.length * 6) { doc.addPage(); yy = M.top; }
@@ -89,8 +74,6 @@ export async function construirPDF(opciones) {
             yy += 5.5;
         });
     }
-
-    // Encabezado y pie en todas las páginas
     const paginas = doc.getNumberOfPages();
     const generado = new Date().toLocaleString('es-BO', { timeZone: 'America/La_Paz', hour12: false });
     for (let i = 1; i <= paginas; i++) {
@@ -107,19 +90,15 @@ export async function construirPDF(opciones) {
     return doc;
 }
 
-// ---- Invocaciones: descargar e imprimir ----
+// Invocaciones: descargar e imprimir
 export const descargarPDF = (doc, nombreArchivo) => doc.save(nombreArchivo);
-
-// Imprime en la MISMA página: el PDF se carga en un marco oculto y se abre el cuadro de impresión.
-// Si el navegador no permite imprimir así (algunos celulares), se descarga el PDF.
+// Imprime en la MISMA página
 export const imprimirPDF = (doc, nombreArchivo = 'documento.pdf') => new Promise((resolve) => {
     const url = doc.output('bloburl');
     const marco = document.createElement('iframe');
     marco.setAttribute('aria-hidden', 'true');
     marco.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
-
     const limpiar = () => { marco.remove(); URL.revokeObjectURL(url); };
-
     marco.onload = () => {
         try {
             marco.contentWindow.focus();
@@ -128,7 +107,7 @@ export const imprimirPDF = (doc, nombreArchivo = 'documento.pdf') => new Promise
             doc.save(nombreArchivo);
             alert('Tu navegador no permite imprimir directamente. Se descargó el PDF para que lo imprimas.');
         }
-        setTimeout(limpiar, 120000); // se retira del documento un rato después
+        setTimeout(limpiar, 120000); 
         resolve();
     };
     marco.src = url;

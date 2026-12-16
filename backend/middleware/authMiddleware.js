@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 
 export const SECRET_KEY = process.env.JWT_SECRET;
 
-// Verifica el token (header Authorization: Bearer <token>)
+// Verifica el token
 export const verificarToken = (req, res, next) => {
     const token = req.headers['authorization'];
 

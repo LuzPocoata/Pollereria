@@ -7,15 +7,13 @@ export default function Registro() {
     const [form, setForm] = useState({ nombre: '', email: '', celular: '', cintura_habitual: '', password: '' });
     const [error, setError] = useState('');
     const navigate = useNavigate();
-
     const reqs = {
         length: form.password.length >= 8,
         upperLower: /[A-Z]/.test(form.password) && /[a-z]/.test(form.password),
         numberSymbol: /[0-9]/.test(form.password) && /[^A-Za-z0-9]/.test(form.password)
     };
-
     const requisitosCumplidos = [reqs.length, reqs.upperLower, reqs.numberSymbol].filter(Boolean).length;
-
+    
     const calcularFuerza = () => {
         if (form.password.length === 0) return { texto: '', color: 'transparent', ancho: '0%' };
         if (requisitosCumplidos === 1) return { texto: 'Débil', color: '#dc3545', ancho: '33%' };
@@ -23,13 +21,10 @@ export default function Registro() {
         if (requisitosCumplidos === 3) return { texto: 'Fuerte', color: '#28a745', ancho: '100%' };
         return { texto: 'Muy Débil', color: '#dc3545', ancho: '10%' };
     };
-
     const fuerza = calcularFuerza();
-
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
-
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (requisitosCumplidos < 3) {
@@ -51,7 +46,6 @@ export default function Registro() {
 
     return (
         <div className="register-container">
-            {/* Lado Izquierdo con imagen de Pollera Tradicional */}
             <div className="register-left" style={{background: 'linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSi4al8xGhg5kmaMj9-ORRSJ6Q04h_jqZYjsDJLEpWpE43a4b9DepoUBMA&s=10") no-repeat center center/cover'}}>
                 <h1>Únete a<br/>Nosotros</h1>
                 <p>Crea tu cuenta en Pollería La Paz y descubre la elegancia de nuestras prendas hechas a mano.</p>
@@ -59,8 +53,6 @@ export default function Registro() {
                     <span>📘</span> <span>📸</span> <span>🐦</span> <span>▶️</span>
                 </div>
             </div>
-
-            {/* Lado Derecho con el Formulario */}
             <div className="register-right">
                 <div className="register-form-box">
                     <h2>Crear Cuenta</h2>
@@ -72,7 +64,6 @@ export default function Registro() {
                             <label>Nombre Completo</label>
                             <input type="text" name="nombre" value={form.nombre} onChange={handleChange} required placeholder="Ingresa tu nombre" />
                         </div>
-                        
                         <div className="register-input-group">
                             <label>Correo Electrónico</label>
                             <input type="email" name="email" value={form.email} onChange={handleChange} required placeholder="correo@ejemplo.com" />

@@ -3,11 +3,11 @@ import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { API_URL } from '../config';
 
-const ESPERA_REENVIO = 60; // segundos antes de poder pedir otro código
+const ESPERA_REENVIO = 60;
 
 export default function Recuperar() {
     const navigate = useNavigate();
-    const [paso, setPaso] = useState(1); // 1 = pedir el código | 2 = escribir código y nueva contraseña
+    const [paso, setPaso] = useState(1);
     const [email, setEmail] = useState('');
     const [codigo, setCodigo] = useState('');
     const [password, setPassword] = useState('');
@@ -17,15 +17,12 @@ export default function Recuperar() {
     const [enviando, setEnviando] = useState(false);
     const [espera, setEspera] = useState(0);
     const [listo, setListo] = useState(false);
-
-    // Cuenta regresiva para poder reenviar el código
     useEffect(() => {
         if (espera <= 0) return;
         const id = setTimeout(() => setEspera(e => e - 1), 1000);
         return () => clearTimeout(id);
     }, [espera]);
 
-    // Misma regla de seguridad que el registro: debe ser Fuerte
     const reqs = {
         length: password.length >= 8,
         upperLower: /[A-Z]/.test(password) && /[a-z]/.test(password),
@@ -76,7 +73,6 @@ export default function Recuperar() {
     );
 
     return (
-        /* Usamos la clase 'bg-recuperar' para el fondo */
         <div className="bg-recuperar">
             <div className="register-form-box">
                 <h2>Recuperar Contraseña</h2>

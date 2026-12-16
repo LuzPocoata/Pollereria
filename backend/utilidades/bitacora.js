@@ -1,7 +1,7 @@
 import { Bitacora } from '../modelo/bitacoraModelo.js';
 import { Usuario } from '../modelo/usuarioModelo.js';
 
-// Registra una acción importante en la bitácora. Nunca interrumpe la operación principal.
+// Registra en bitacora
 export const registrarActividad = async (req, accion, entidad, entidadId = null, detalle = '') => {
     try {
         let correo = null;

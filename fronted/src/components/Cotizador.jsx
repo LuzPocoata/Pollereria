@@ -15,7 +15,7 @@ export default function Cotizador() {
         cintura: localStorage.getItem('cintura_habitual') || '',
         cantidad_adornos: 0
     });
-    const [resumen, setResumen] = useState(false); // muestra la confirmación del pedido
+    const [resumen, setResumen] = useState(false);
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState('');
 
@@ -39,8 +39,6 @@ export default function Cotizador() {
     const total = calcularTotal();
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-    // Paso 1: validar la ficha técnica y mostrar el resumen
     const revisar = (e) => {
         e.preventDefault();
         setError('');
@@ -51,8 +49,6 @@ export default function Cotizador() {
         if (parseInt(form.cantidad_adornos) < 0 || parseInt(form.cantidad_adornos) > 50) return setError('Cantidad de adornos inválida (0 a 50).');
         setResumen(true);
     };
-
-    // Paso 2: la clienta confirma y se envía el pedido
     const enviarPedido = async () => {
         setEnviando(true);
         setError('');

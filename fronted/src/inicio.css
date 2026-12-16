@@ -1,4 +1,3 @@
-/* Diseño editorial del Inicio: crema + verde oliva (solo aplica dentro de .ie-*) */
 .ie-seccion {
     --crema: #F5F1EB;
     --arena: #EAE4D8;
@@ -99,7 +98,6 @@
     text-underline-offset: 4px;
 }
 
-/* Historia */
 .ie-historia {
     background: var(--arena);
     padding: 100px 24px;
@@ -142,7 +140,6 @@
 
 .ie-pie p { margin: 0; }
 
-/* Aparición suave al hacer scroll */
 .ie-reveal {
     opacity: 0;
     transform: translateY(28px);

@@ -13,7 +13,6 @@ import { rutaNoEncontrada, errorGlobal } from './middleware/manejoErrores.js';
 
 const app = express();
 
-// CORS: en producción define FRONTEND_URL (ej: https://pollereria-frontend.vercel.app)
 const origen = process.env.FRONTEND_URL;
 app.use(cors(origen ? { origin: origen.split(',').map(o => o.trim()) } : undefined));
 app.use(express.json());
@@ -43,7 +42,6 @@ app.use('/telas', telaRutas);
 app.use(rutaNoEncontrada);
 app.use(errorGlobal);
 
-// Solo para desarrollo local; en Vercel se exporta la app
 if (!process.env.VERCEL) {
     const PUERTO = process.env.PORT || 3001;
     app.listen(PUERTO, () => console.log(`Servidor backend en http://localhost:${PUERTO}`));

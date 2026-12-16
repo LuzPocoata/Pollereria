@@ -14,7 +14,7 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173').split
 const ipDe = (req) => req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip || '0.0.0.0';
 const uaDe = (req) => (req.headers['user-agent'] || 'desconocido').slice(0, 255);
 
-// Nivel de seguridad de la contraseña: 0 muy débil .. 3 fuerte
+// contraseña: muy debil, intermeio o fuerte
 export const fuerzaPassword = (p = '') => {
     const cumple = [
         p.length >= 8,
@@ -24,7 +24,7 @@ export const fuerzaPassword = (p = '') => {
     return cumple;
 };
 
-// ---------- CAPTCHA (se valida en el servidor) ----------
+//CAPTCHA
 const hashCaptcha = (codigo) => crypto.createHmac('sha256', SECRET_KEY || 'x').update(codigo.toUpperCase()).digest('hex');
 
 export const generarCaptcha = (req, res) => {
@@ -51,15 +51,13 @@ const captchaValido = (token, escrito) => {
     } catch { return false; }
 };
 
-// ---------- LOGIN: correo o celular ----------
+// LOGIN: correo o celular 
 export const login = seguro('Error en el servidor', async (req, res) => {
     const { identificador, email, password, captchaEscrito, captchaToken } = req.body;
     const dato = String(identificador || email || '').trim();
-
     if (!captchaValido(captchaToken, captchaEscrito)) {
         return res.status(400).json({ mensaje: 'Código de seguridad incorrecto o vencido' });
     }
-
     const usuario = await Usuario.findOne({
         where: { [Op.or]: [{ email: dato.toLowerCase() }, { celular: dato.replace(/\D/g, '') || '__ninguno__' }] }
     });
@@ -69,7 +67,6 @@ export const login = seguro('Error en el servidor', async (req, res) => {
         const tiempoRestante = Math.ceil((new Date(usuario.bloqueado_hasta) - new Date()) / 1000);
         return res.status(403).json({ mensaje: `Cuenta bloqueada. Intente en ${tiempoRestante} segundos.`, tiempoRestante });
     }
-
     const passwordValida = await bcrypt.compare(password || '', usuario.password);
     if (!passwordValida) {
         usuario.intentos_fallidos += 1;
@@ -82,13 +79,10 @@ export const login = seguro('Error en el servidor', async (req, res) => {
         await usuario.save();
         return res.status(401).json({ mensaje: `Contraseña incorrecta. Intentos restantes: ${3 - usuario.intentos_fallidos}` });
     }
-
     usuario.intentos_fallidos = 0;
     usuario.bloqueado_hasta = null;
     await usuario.save();
-
     await LogAcceso.create({ usuario_id: usuario.id, ip: ipDe(req), evento: 'ingreso', browser: uaDe(req) });
-
     const token = jwt.sign({ id: usuario.id, rol: usuario.rol, nombre: usuario.nombre }, SECRET_KEY, { expiresIn: '2h' });
     res.json({
         mensaje: 'Ingreso exitoso', token, rol: usuario.rol, nombre: usuario.nombre,
@@ -96,18 +90,15 @@ export const login = seguro('Error en el servidor', async (req, res) => {
     });
 });
 
-// ---------- REGISTRO de la clienta ----------
 export const registrar = seguro('Error en el servidor', async (req, res) => {
     const { nombre, password, cintura_habitual } = req.body;
     const email = String(req.body.email).trim().toLowerCase();
     const celular = String(req.body.celular).replace(/\D/g, '');
-
     if (fuerzaPassword(password) < 3) {
         return res.status(400).json({ mensaje: 'La contraseña debe ser Fuerte: 8+ caracteres, mayúsculas y minúsculas, un número y un símbolo.' });
     }
     if (await Usuario.findOne({ where: { email } })) return res.status(400).json({ mensaje: 'El correo ya está registrado' });
     if (await Usuario.findOne({ where: { celular } })) return res.status(400).json({ mensaje: 'El celular ya está registrado' });
-
     const hash = await bcrypt.hash(password, 10);
     await Usuario.create({
         nombre: nombre.trim(), email, celular, password: hash, rol: 'cliente',
@@ -116,39 +107,31 @@ export const registrar = seguro('Error en el servidor', async (req, res) => {
     res.status(201).json({ mensaje: 'Usuario registrado exitosamente' });
 });
 
-// ---------- REGISTRO TÉCNICO (rol Programador) ----------
-// Requiere el código técnico configurado en Vercel (CODIGO_TECNICO) y el CAPTCHA.
 export const registrarTecnico = seguro('Error en el servidor', async (req, res) => {
     const esperado = process.env.CODIGO_TECNICO;
     if (!esperado) return res.status(503).json({ mensaje: 'El registro técnico no está habilitado en este sistema.' });
 
     const { nombre, password, codigoTecnico, captchaEscrito, captchaToken } = req.body;
     if (!captchaValido(captchaToken, captchaEscrito)) return res.status(400).json({ mensaje: 'Código de seguridad (captcha) incorrecto o vencido' });
-
     const a = crypto.createHash('sha256').update(String(codigoTecnico || '')).digest();
     const b = crypto.createHash('sha256').update(esperado).digest();
     if (!crypto.timingSafeEqual(a, b)) return res.status(403).json({ mensaje: 'El código técnico no es correcto.' });
-
     if (fuerzaPassword(password) < 3) return res.status(400).json({ mensaje: 'La contraseña debe ser Fuerte: 8+ caracteres, mayúsculas y minúsculas, un número y un símbolo.' });
-
     const email = String(req.body.email).trim().toLowerCase();
     const celular = req.body.celular ? String(req.body.celular).replace(/\D/g, '') : null;
     if (await Usuario.findOne({ where: { email } })) return res.status(400).json({ mensaje: 'El correo ya está registrado' });
     if (celular && await Usuario.findOne({ where: { celular } })) return res.status(400).json({ mensaje: 'El celular ya está registrado' });
-
     const nuevo = await Usuario.create({ nombre: nombre.trim(), email, celular, password: await bcrypt.hash(password, 10), rol: 'programador' });
     await registrarActividad({ headers: req.headers, ip: req.ip, usuario: { id: nuevo.id, rol: 'programador', nombre: nuevo.nombre } }, 'registro_tecnico', 'usuarios', nuevo.id, email);
     res.status(201).json({ mensaje: 'Cuenta de programador creada. Ya puedes iniciar sesión.' });
 });
 
-// ---------- RECUPERAR CONTRASEÑA (código de seguridad de 6 dígitos por correo) ----------
-const CODIGO_MINUTOS = 15;      // vigencia del código
-const CODIGO_MAX_INTENTOS = 5;  // intentos equivocados antes de invalidarlo
-const REENVIO_SEGUNDOS = 60;    // espera mínima entre un código y otro
-
+//RECUPERAR CONTRASEÑA
+const CODIGO_MINUTOS = 15;  
+const CODIGO_MAX_INTENTOS = 5;  
+const REENVIO_SEGUNDOS = 60;    
 const hashCodigo = (email, codigo) =>
     crypto.createHmac('sha256', SECRET_KEY || 'x').update(`${email}:${codigo}`).digest('hex');
-
 const smtpConfigurado = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
 const enviarCodigo = async (usuario, codigo) => {
@@ -156,7 +139,7 @@ const enviarCodigo = async (usuario, codigo) => {
     const transporte = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: puerto,
-        secure: puerto === 465, // 465 = SSL directo; 587 = STARTTLS
+        secure: puerto === 465, 
         auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
         connectionTimeout: 10000,
         greetingTimeout: 10000,
@@ -180,34 +163,27 @@ const enviarCodigo = async (usuario, codigo) => {
 
 export const solicitarRecuperacion = seguro('No se pudo enviar el código. Inténtalo de nuevo en unos minutos.', async (req, res) => {
     const email = String(req.body.email).trim().toLowerCase();
-    // Respuesta idéntica exista o no el correo (así no se puede averiguar quién está registrado)
     const respuesta = { mensaje: `Si el correo está registrado, te enviamos un código de seguridad de 6 dígitos. Revisa tu bandeja de entrada o spam. Vence en ${CODIGO_MINUTOS} minutos.` };
-
     if (!smtpConfigurado()) {
         return res.status(503).json({ mensaje: 'El envío de correos aún no está configurado. Avisa al administrador del sistema.' });
     }
-
     const usuario = await Usuario.findOne({ where: { email } });
     if (!usuario || !usuario.estado) return res.json(respuesta);
-
-    // Evita enviar códigos seguidos (spam): si ya se mandó uno hace menos de 60 s, no se reenvía
     if (usuario.reset_token_expira) {
         const enviadoHace = Date.now() - (new Date(usuario.reset_token_expira).getTime() - CODIGO_MINUTOS * 60000);
         if (enviadoHace >= 0 && enviadoHace < REENVIO_SEGUNDOS * 1000) return res.json(respuesta);
     }
-
     const codigo = String(crypto.randomInt(100000, 1000000));
     await usuario.update({
-        reset_token: hashCodigo(email, codigo), // en la base solo se guarda el hash, nunca el código
+        reset_token: hashCodigo(email, codigo),
         reset_token_expira: new Date(Date.now() + CODIGO_MINUTOS * 60000),
         reset_intentos: 0
     });
-
     try {
         await enviarCodigo(usuario, codigo);
     } catch (error) {
         await usuario.update({ reset_token: null, reset_token_expira: null });
-        throw error; // queda registrado en la bitácora de errores del programador
+        throw error; 
     }
     res.json(respuesta);
 });
@@ -216,24 +192,19 @@ export const restablecerPassword = seguro('Error al restablecer la contraseña',
     const email = String(req.body.email).trim().toLowerCase();
     const codigo = String(req.body.codigo).trim();
     const { nuevaPassword } = req.body;
-
     if (fuerzaPassword(nuevaPassword) < 3) {
         return res.status(400).json({ mensaje: 'La contraseña debe ser Fuerte: 8+ caracteres, mayúsculas y minúsculas, un número y un símbolo.' });
     }
-
     const usuario = await Usuario.findOne({ where: { email } });
     const vigente = usuario && usuario.reset_token && usuario.reset_token_expira && new Date(usuario.reset_token_expira) > new Date();
     if (!vigente) return res.status(400).json({ mensaje: 'El código no es válido o ya venció. Solicita uno nuevo.' });
-
     if (usuario.reset_intentos >= CODIGO_MAX_INTENTOS) {
         await usuario.update({ reset_token: null, reset_token_expira: null, reset_intentos: 0 });
         return res.status(400).json({ mensaje: 'Demasiados intentos. Solicita un código nuevo.' });
     }
-
     const esperado = Buffer.from(usuario.reset_token, 'hex');
     const recibido = Buffer.from(hashCodigo(email, codigo), 'hex');
     const correcto = esperado.length === recibido.length && crypto.timingSafeEqual(esperado, recibido);
-
     if (!correcto) {
         const intentos = usuario.reset_intentos + 1;
         if (intentos >= CODIGO_MAX_INTENTOS) {
@@ -243,22 +214,21 @@ export const restablecerPassword = seguro('Error al restablecer la contraseña',
         await usuario.update({ reset_intentos: intentos });
         return res.status(400).json({ mensaje: `Código incorrecto. Intentos restantes: ${CODIGO_MAX_INTENTOS - intentos}.` });
     }
-
     const hash = await bcrypt.hash(nuevaPassword, 10);
     await usuario.update({
         password: hash, reset_token: null, reset_token_expira: null, reset_intentos: 0,
         intentos_fallidos: 0, bloqueado_hasta: null
     });
-    res.json({ mensaje: 'Contraseña actualizada. Ya puedes iniciar sesión.' });
+    res.json({ mensaje: 'Contraseña actualizada. Ya puedes iniciar sesion.' });
 });
 
-// ---------- LOGOUT (registra la salida) ----------
-export const logout = seguro('Error al cerrar sesión', async (req, res) => {
+// LOGOUT (registra la salida)
+export const logout = seguro('Error al cerrar sesion', async (req, res) => {
     await LogAcceso.create({ usuario_id: req.usuario.id, ip: ipDe(req), evento: 'salida', browser: uaDe(req) });
-    res.json({ mensaje: 'Sesión cerrada' });
+    res.json({ mensaje: 'Sesion cerrada' });
 });
 
-// ---------- LOG DE ACCESO (solo Dueño) ----------
+// LOG DE ACCESO (solo Dueño) 
 const nombreNavegador = (ua = '') => {
     if (/Edg\//i.test(ua)) return 'Edge';
     if (/OPR\/|Opera/i.test(ua)) return 'Opera';
@@ -273,12 +243,10 @@ export const obtenerLogsAcceso = seguro('Error al obtener el log de acceso', asy
     const limite = Math.min(parseInt(req.query.limite) || 200, 500);
     const where = {};
     if (evento === 'ingreso' || evento === 'salida') where.evento = evento;
-
     const logs = await LogAcceso.findAll({ where, order: [['fecha_hora', 'DESC']], limit: limite, raw: true });
     const ids = [...new Set(logs.map(l => l.usuario_id).filter(Boolean))];
     const usuarios = ids.length ? await Usuario.findAll({ where: { id: ids }, attributes: ['id', 'email', 'nombre', 'rol'], raw: true }) : [];
     const mapa = Object.fromEntries(usuarios.map(u => [u.id, u]));
-
     let filas = logs.map(l => ({
         id: l.id,
         usuario: mapa[l.usuario_id]?.email || 'Desconocido',

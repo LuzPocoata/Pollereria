@@ -3,7 +3,7 @@ import DuenoLayout from './DuenoLayout';
 import api, { mensajeError } from '../api';
 import { fechaHora } from '../utils/formato';
 
-// Req. 13: log de acceso (usuario, IP, evento, navegador, fecha y hora). Solo Dueño.
+// Req. 13
 export default function AccesosDueno() {
     const [logs, setLogs] = useState([]);
     const [evento, setEvento] = useState('');
@@ -22,8 +22,6 @@ export default function AccesosDueno() {
             setCargando(false);
         }
     }, [evento, buscar]);
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
 
     return (

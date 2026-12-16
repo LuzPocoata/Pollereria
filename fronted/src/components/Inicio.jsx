@@ -12,10 +12,8 @@ const ENLACES_PUBLICOS = [
     { clave: 'login', texto: 'Ingresar', icono: 'login', to: '/login' }
 ];
 
-// Tarjeta con ligera inclinación 3D al pasar el mouse
 function TarjetaModelo({ img, nombre }) {
     const ref = useRef(null);
-
     const mover = (e) => {
         const el = ref.current;
         if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -37,7 +35,6 @@ function TarjetaModelo({ img, nombre }) {
 }
 
 export default function Inicio() {
-    // Aparición suave de las secciones al hacer scroll
     useEffect(() => {
         const els = document.querySelectorAll('.ie-reveal');
         if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('ie-visible')); return; }
@@ -47,7 +44,6 @@ export default function Inicio() {
         els.forEach(e => obs.observe(e));
         return () => obs.disconnect();
     }, []);
-    // Galería con tus imágenes locales
     const modelos = [
         { id: 1, img: '/imagenes/pollera1.jpg', nombre: 'Pollera Clásica' },
         { id: 2, img: '/imagenes/terciopelo.jpg', nombre: 'Pollera de Terciopelo' },
@@ -57,17 +53,14 @@ export default function Inicio() {
         { id: 6, img: '/imagenes/diario2.jpg', nombre: 'Pollera Casual' },
         { id: 7, img: '/imagenes/pollera-boda.jpg', nombre: 'Pollera de Boda' },
         { id: 8, img: '/imagenes/terciopelo2.jpg', nombre: 'Pollera Elegante' },
-        { id: 9, img: '/imagenes/pollera1.jpg', nombre: 'Pollera Tradicional' }, // Repetida si no tienes más
+        { id: 9, img: '/imagenes/pollera1.jpg', nombre: 'Pollera Tradicional' },
     ];
 
     return (
         <div>
-            {/* Menú de Navegación Público (navbar líquido) */}
             <NavbarLiquido items={ENLACES_PUBLICOS} tema="rosa" />
-
-            {/* Sección de Entrada / Hero (Mantén tu imagen de fondo aquí) */}
             <div id="inicio" style={{
-                background: 'linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url("/imagenes/pollera-fiesta.jpg")', // <-- Cambia esto si quieres otra de fondo
+                background: 'linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url("/imagenes/pollera-fiesta.jpg")',
                 backgroundSize: 'cover', backgroundPosition: 'center', height: '600px', 
                 display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', 
                 color: 'white', textAlign: 'center', padding: '20px'
@@ -78,8 +71,6 @@ export default function Inicio() {
                 </p>
                 <a href="#modelos" className="btn btn-green" style={{width:'auto', padding:'15px 40px', fontSize:'18px', textDecoration:'none'}}>Ver Modelos</a>
             </div>
-
-            {/* Galería de Modelos */}
             <section id="modelos" className="ie-seccion ie-modelos">
                 <div className="ie-contenedor">
                     <h2 className="ie-titulo ie-reveal">Nuestros Modelos</h2>
@@ -94,8 +85,6 @@ export default function Inicio() {
                     </p>
                 </div>
             </section>
-
-            {/* Historia de la Dueña */}
             <section id="historia" className="ie-seccion ie-historia">
                 <div className="ie-contenedor ie-historia-fila">
                     <div className="ie-retrato ie-reveal">
@@ -112,8 +101,6 @@ export default function Inicio() {
                     </div>
                 </div>
             </section>
-
-            {/* Pie de página (debajo de todo) */}
             <Pie />
         </div>
     );

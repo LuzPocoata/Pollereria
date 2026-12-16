@@ -4,7 +4,6 @@ import api, { mensajeError } from '../api';
 import { bs } from '../utils/formato';
 
 const VACIO = { nombre: '', contacto: '', telefono: '', tipos_tela: '', precio_compra_metro: '', tiempo_entrega_dias: '' };
-
 export default function ProveedoresDueno() {
     const [proveedores, setProveedores] = useState([]);
     const [form, setForm] = useState(VACIO);

@@ -1,6 +1,3 @@
-/* =========================================
-   1. ESTILOS GLOBALES Y RESETEO
-   ========================================= */
 html, body {
     margin: 0;
     padding: 0;
@@ -21,9 +18,6 @@ html, body {
     box-sizing: inherit;
 }
 
-/* =========================================
-   2. CONTENEDORES GENERALES Y TARJETAS
-   ========================================= */
 .container { 
     display: flex; 
     justify-content: center; 
@@ -45,9 +39,6 @@ h2 {
     margin-bottom: 20px;
 }
 
-/* =========================================
-   3. ESTILOS PARA LOGIN Y REGISTRO
-   ========================================= */
 .register-container {
     display: flex;
     height: 100vh;
@@ -55,7 +46,6 @@ h2 {
     overflow: hidden;
 }
 
-/* Clase extra para invertir el orden (Imagen a la derecha, Formulario a la izquierda) */
 .register-container-reverse {
     flex-direction: row-reverse;
 }
@@ -152,9 +142,6 @@ h2 {
     background: #e65c00;
 }
 
-/* =========================================
-   4. BARRA DE CONTRASEÑA Y REQUISITOS
-   ========================================= */
 .password-strength {
     height: 5px;
     margin-top: 5px;
@@ -191,9 +178,6 @@ h2 {
     font-size: 1rem;
 }
 
-/* =========================================
-   5. ESTILOS ANTIGUOS (INPUTS, BOTONES, ERRORES)
-   ========================================= */
 .input-group { 
     display: flex; 
     margin-bottom: 15px; 
@@ -257,7 +241,6 @@ h2 {
     font-size: 14px;
 }
 
-/* Fondo para la pantalla de recuperar contraseña */
 .bg-recuperar {
     background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRVvz--BuBHOZ1YM_mR-_RKGZy6WksEHDETEVWM6PAKhO1jjMFKzkUV1A&s=10') no-repeat center center;
     background-size: cover;
@@ -267,9 +250,6 @@ h2 {
     align-items: center;
 }
 
-/* =========================================
-   6. CATÁLOGO, NAVBAR Y DASHBOARD
-   ========================================= */
 .captcha-box { 
     background: #e0f7fa; 
     text-align: center; 
@@ -340,9 +320,6 @@ h2 {
     border: 1px solid #eee;
 }
 
-/* =========================================
-   7. PANELES (Dueño / Programador): tablas, filtros, tarjetas
-   ========================================= */
 .panel { padding: 30px 20px; max-width: 1150px; margin: 0 auto; }
 .panel > h2 { margin-top: 0; }
 .nav-links { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; }
@@ -383,13 +360,9 @@ h2 {
 .form-grid label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
 .form-grid input, .form-grid select { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
 
-/* Registro: el formulario ahora es más largo, permitir scroll */
 .register-right { overflow-y: auto; }
 .register-form-box { margin: auto; }
 
-/* =========================================
-   8. RESPONSIVE (celulares y tablets)
-   ========================================= */
 #root { width: 100%; height: auto; min-height: 100vh; }
 
 @media (max-width: 900px) {
@@ -413,13 +386,9 @@ h2 {
     .tarjeta-dato strong { font-size: 19px; }
 }
 
-/* =========================================
-   9. CELULAR: menú desplegable, tablas en tarjetas, formularios
-   ========================================= */
 .nav-toggle { display: none; background: rgba(255,255,255,0.18); color: white; border: 0; border-radius: 6px; font-size: 22px; line-height: 1; width: 44px; height: 40px; cursor: pointer; }
 
 @media (max-width: 700px) {
-    /* Menú del dueño: botón ☰ y lista que se despliega */
     .navbar { align-items: center; justify-content: space-between; }
     .nav-toggle { display: block; }
     .navbar .nav-links.nav-links { width: 100%; }
@@ -429,17 +398,14 @@ h2 {
     .navbar:has(.nav-toggle) .nav-links .btn { margin-top: 10px; padding: 11px 15px !important; width: 100% !important; }
     .navbar .btn { margin-top: 0; margin-bottom: 0; }
 
-    /* Registro e inicio de sesión: el formulario va primero, sin el panel de bienvenida */
     .register-left { display: none; }
     .register-right { min-height: 100vh; padding: 16px; }
     .register-form-box { width: 100%; max-width: 440px; }
 
-    /* Evita el zoom automático de iPhone al tocar un campo */
     input, select, textarea { font-size: 16px !important; }
     .btn, button { min-height: 40px; }
     .chip { min-height: 38px; }
 
-    /* Tablas en tarjetas */
     .tabla-wrap { background: transparent; box-shadow: none; overflow: visible; }
     .tabla.apilada { min-width: 0; }
     .tabla.apilada thead { display: none; }

@@ -4,7 +4,6 @@ import '../pie.css';
 
 const WSP = 'https://wa.me/59178085139';
 
-// Contenido del pie (en español). Se puede editar libremente.
 const COLUMNAS = [
     { titulo: 'Colección', items: [
         { t: 'Polleras de diario', texto: 'Modelos cómodos y duraderos para el día a día, confeccionados a mano en lanilla y telas livianas.' },
@@ -57,7 +56,7 @@ export default function Pie({ colorOnda = '#EAE4D8' }) {
     const brillo = useRef(null);
     const temporizador = useRef(null);
     const [activo, setActivo] = useState('Nuevos modelos');
-    const [modal, setModal] = useState(null);      // { insignia, titulo, texto }
+    const [modal, setModal] = useState(null);  
     const [modalVisible, setModalVisible] = useState(false);
     const [aviso, setAviso] = useState('');
 
@@ -75,15 +74,11 @@ export default function Pie({ colorOnda = '#EAE4D8' }) {
         setModalVisible(false);
         setTimeout(() => setModal(null), 250);
     }, []);
-
-    // Resplandor que sigue al cursor
     const mover = (e) => {
         const r = raiz.current.getBoundingClientRect();
         brillo.current.style.left = `${e.clientX - r.left}px`;
         brillo.current.style.top = `${e.clientY - r.top}px`;
     };
-
-    // Aparición escalonada al llegar al pie
     useEffect(() => {
         const els = raiz.current.querySelectorAll('.pf-reveal');
         const obs = new IntersectionObserver((entradas) => {

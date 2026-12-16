@@ -23,7 +23,7 @@ export const actualizarProveedor = seguro('Error al actualizar el proveedor', as
     res.json(p);
 });
 
-// Eliminación lógica: da de baja / reactiva
+// Eliminacion logica: da de baja o reactiva
 export const cambiarEstadoProveedor = seguro('Error al cambiar el estado', async (req, res) => {
     const p = await Proveedor.findByPk(req.params.id);
     if (!p) return res.status(404).json({ mensaje: 'Proveedor no encontrado' });

@@ -10,9 +10,7 @@ import { bs } from '../utils/formato';
 export default function Catalogo() {
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
-
     useEffect(() => {
-        // Trae los productos habilitados
         axios.get(`${API_URL}/productos`)
             .then(res => setProductos(res.data))
             .catch(err => console.error('Error al cargar productos:', err))
@@ -30,7 +28,6 @@ export default function Catalogo() {
                         deshabilitado={productos.length === 0}
                     />
                 </div>
-
                 <div className="catalogo-grid" style={{padding: 0}}>
                     {productos.map(p => (
                         <div key={p.id} className="product-card" style={{margin: 0}}>
@@ -50,7 +47,6 @@ export default function Catalogo() {
                         </div>
                     ))}
                 </div>
-
                 {!cargando && productos.length === 0 && (
                     <p style={{textAlign: 'center', color: '#666', marginTop: '30px'}}>No hay productos disponibles en este momento.</p>
                 )}

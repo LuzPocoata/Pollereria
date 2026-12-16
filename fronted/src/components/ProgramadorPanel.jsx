@@ -8,7 +8,6 @@ import ActividadProgramador from './programador/ActividadProgramador';
 import ModulosProgramador from './programador/ModulosProgramador';
 
 const mb = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(2)} MB` : `${(b / 1024).toFixed(1)} KB`);
-
 export default function ProgramadorPanel() {
     const [pestana, setPestana] = useState('estado');
     const [estado, setEstado] = useState(null);
@@ -25,8 +24,6 @@ export default function ProgramadorPanel() {
             setMensaje({ tipo: 'peligro', texto: mensajeError(err, 'No se pudo cargar el panel') });
         }
     }, []);
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { cargar(); }, [cargar]);
 
     const crearRespaldo = async () => {

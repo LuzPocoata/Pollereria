@@ -6,16 +6,13 @@ import { bs, fechaCorta, ESTADOS_PEDIDO } from '../utils/formato';
 export default function MisPedidos() {
     const [pedidos, setPedidos] = useState([]);
     const [cargando, setCargando] = useState(true);
-
     const cargarPedidos = () => {
         api.get('/cotizaciones/mis-pedidos')
             .then(res => setPedidos(res.data))
             .catch(err => console.error('Error al cargar pedidos:', err))
             .finally(() => setCargando(false));
     };
-
     useEffect(() => { cargarPedidos(); }, []);
-
     const cancelar = async (id) => {
         if (!window.confirm('¿Deseas cancelar este pedido?')) return;
         try {

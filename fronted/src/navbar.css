@@ -1,9 +1,3 @@
-/* =========================================================
-   NAVBAR LÍQUIDO (píldora blanca con muesca y puntito móvil)
-   Solo aplica dentro de .nv-*  (no toca el resto de la página)
-   Temas: .nv-rosa (público y clienta) · .nv-verde (dueño) · .nv-oscuro (programador)
-   ========================================================= */
-
 .nv-banda {
     --nv-inactivo: #4a4a4a;
     position: relative;
@@ -127,7 +121,6 @@
     display: block;
     pointer-events: none;
 }
-/* Brillo interior de la esfera (va por encima de la imagen) */
 .nv-logo-orbe::after {
     content: '';
     position: absolute;
@@ -140,7 +133,6 @@
 .nv-logo:active .nv-logo-orbe { transform: scale(0.96); }
 .nv-logo:focus-visible .nv-logo-aro { outline: 3px solid rgba(255, 255, 255, 0.9); outline-offset: 2px; }
 
-/* Destello al pasar el cursor */
 @keyframes nvChispa {
     0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
     50% { transform: scale(1.3) rotate(14deg); opacity: 1; }
@@ -157,7 +149,6 @@
 }
 .nv-logo:hover .nv-chispa { opacity: 1; animation: nvChispa 0.85s ease-in-out infinite; }
 
-/* ---------- Pestañas ---------- */
 .nv-tabs {
     position: relative;
     z-index: 10;
@@ -232,11 +223,9 @@
 }
 .nv-tab.activo .nv-icono svg { animation: nvRebote 0.65s ease-in-out; }
 
-/* Botón Salir: se pone rojo al pasar el cursor */
 .nv-tab.nv-salir:hover .nv-icono,
 .nv-tab.nv-salir:hover .nv-etiqueta { color: #dc3545; }
 
-/* ---------- Modo colapsado (celular + muchos enlaces) ---------- */
 .nv-titulo-pill {
     position: relative;
     z-index: 10;
@@ -318,7 +307,6 @@
 .nv-menu-item.activo { color: var(--nv-acento); background: color-mix(in srgb, var(--nv-acento) 12%, white); font-weight: 700; }
 .nv-menu-item.nv-salir:hover { color: #dc3545; background: #fdecee; }
 
-/* Respeta a quien pide menos movimiento */
 @media (prefers-reduced-motion: reduce) {
     .nv-tab.activo .nv-icono svg, .nv-logo:hover .nv-chispa { animation: none; }
     .nv-menu, .nv-logo-orbe, .nv-icono, .nv-etiqueta { transition: none; }

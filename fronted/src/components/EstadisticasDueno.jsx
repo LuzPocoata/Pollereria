@@ -20,10 +20,7 @@ export default function EstadisticasDueno() {
         <DuenoLayout>
             <div style={{padding: '40px 20px', maxWidth: '1000px', margin: '0 auto'}}>
                 <h2 style={{textAlign: 'center', marginBottom: '30px'}}>Estadísticas del Negocio</h2>
-                
                 <div style={{display: 'flex', flexWrap: 'wrap', gap: '30px', justifyContent: 'center'}}>
-                    
-                    {/* Gráfico 1: Pedidos por Estado */}
                     <div className="card" style={{flex: '1', minWidth: 'min(100%, 320px)', maxWidth: '450px', margin: 0, background: 'white', padding: '20px'}}>
                         <h3>Estado de los Pedidos</h3>
                         <p style={{fontSize: '13px', color: '#666', marginBottom: '15px'}}>
@@ -49,13 +46,12 @@ export default function EstadisticasDueno() {
                         </div>
                     </div>
 
-                    {/* Gráfico 2: Telas más Cotizadas */}
+                    {/* Grafico Telas mas Cotizadas */}
                     <div className="card" style={{flex: '1', minWidth: 'min(100%, 320px)', maxWidth: '450px', margin: 0, background: 'white', padding: '20px'}}>
                         <h3>Tipos de Tela más Solicitados</h3>
                         <p style={{fontSize: '13px', color: '#666', marginBottom: '15px'}}>
                             Indica qué telas prefieren los clientes al cotizar.
-                        </p>
-                        
+                        </p>  
                         <div style={{width: '100%', height: 300}}>
                             {data.telasMasCotizadas.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">

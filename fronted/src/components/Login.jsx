@@ -11,12 +11,11 @@ export default function Login() {
     const [captchaImg, setCaptchaImg] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
-    const [bloqueoHasta, setBloqueoHasta] = useState(null); // momento en que termina el bloqueo
+    const [bloqueoHasta, setBloqueoHasta] = useState(null); 
     const [segundos, setSegundos] = useState(0);
-    const [libre, setLibre] = useState(false);              // aviso verde "ya puedes intentar de nuevo"
+    const [libre, setLibre] = useState(false); 
     const navigate = useNavigate();
 
-    // El CAPTCHA lo genera y valida el servidor
     const generarCaptcha = async () => {
         try {
             const res = await axios.get(`${API_URL}/usuarios/captcha`);
@@ -29,10 +28,9 @@ export default function Login() {
         }
     };
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { generarCaptcha(); }, []);
 
-    // Cuenta regresiva del bloqueo. Al terminar se quitan los avisos y se muestra el verde.
+    // Cuenta regresiva del bloqueo
     useEffect(() => {
         if (!bloqueoHasta) return;
         const id = setInterval(() => {
@@ -70,7 +68,7 @@ export default function Login() {
             else navigate('/catalogo');
         } catch (err) {
             if (err.response?.status === 403 && err.response.data.tiempoRestante) {
-                // Cuenta bloqueada: se muestra un solo aviso con la cuenta regresiva
+                // Cuenta bloqueada
                 const espera = err.response.data.tiempoRestante;
                 setSegundos(espera);
                 setBloqueoHasta(Date.now() + espera * 1000);
@@ -82,10 +80,8 @@ export default function Login() {
     };
 
     return (
-        /* Usamos el contenedor normal, sin 'reverse' */
         <div className="register-container">
             
-            {/* 1. PRIMERO EL FORMULARIO (Quedará a la izquierda) */}
             <div className="register-right">
                 <div className="register-form-box">
                     <h2>Iniciar Sesión</h2>
@@ -99,7 +95,6 @@ export default function Login() {
                             <label>Correo o celular</label>
                             <input type="text" value={identificador} onChange={e => setIdentificador(e.target.value)} required placeholder="correo@ejemplo.com o 71234567" autoComplete="username" />
                         </div>
-                        
                         <div className="register-input-group">
                             <label>Contraseña</label>
                             <div style={{position: 'relative'}}>
@@ -146,8 +141,6 @@ export default function Login() {
                     </form>
                 </div>
             </div>
-
-            {/* 2. SEGUNDO LA IMAGEN (Quedará a la derecha) */}
             <div className="register-left" style={{background: 'linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSSsXIXMINXWUZCFi6HsoAtonY26FolJeVGkjs-OZa0cHA3TzHjquI5fU&s=10") no-repeat center center/cover'}}>
                 <h1>Bienvenido<br/>de Vuelta</h1>
                 <p>Ingresa a tu cuenta para descubrir las mejores polleras paceñas, hechas a mano y con el estilo que buscas.</p>
